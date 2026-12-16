@@ -1,0 +1,95 @@
+import source from './workspace.ts?raw'
+export function guide(framework: 'vue' | 'react') {
+  const vue = framework === 'vue'
+  const view = vue
+    ? `<script setup lang="ts">
+import { useTodo } from '@vhhg/todo/vue'
+import { useKanban } from '@vhhg/kanban/vue'
+import { useAgent } from '@vhhg/agent/vue'
+import { todo, board, agent } from './kit'
+
+const { tasks } = useTodo(todo)
+const { columns } = useKanban(board)
+const { messages, send } = useAgent(agent)
+</script>
+
+<template>
+  <button @click="todo.tasks.create({title: '试用'})">
+    新建任务（{{ tasks.length }}）
+  </button>
+  <p v-for="col in columns" :key="col.id">
+    {{ col.title }} · {{ col.cards.length }}
+  </p>
+  <button @click="send('总结当前项目进度')">
+    查看进度（{{ messages.length }} 条消息）
+  </button>
+</template>`
+    : `import { useTodo } from '@vhhg/todo/react'
+import { useKanban } from '@vhhg/kanban/react'
+import { useAgent } from '@vhhg/agent/react'
+import { todo, board, agent } from './kit'
+
+export function Summary() {
+  const { tasks } = useTodo(todo)
+  const { columns } = useKanban(board)
+  const { messages, send } = useAgent(agent)
+  return <>
+    <button onClick={() => todo.tasks.create({title:'试用'})}>
+      新建任务（{tasks.length}）
+    </button>
+    {columns.map(col =>
+      <p key={col.id}>{col.title} · {col.cards.length}</p>
+    )}
+    <button onClick={() => send('总结当前项目进度')}>
+      查看进度（{messages.length} 条消息）
+    </button>
+  </>
+}`
+  return [
+    {
+      name: '安装',
+      hint: '仓库内直接运行下方前两条命令。独立项目可安装本地压缩包，路径按项目位置调整。',
+      code: `# 在 headless-kit 根目录
+pnpm install --frozen-lockfile
+pnpm demo:${framework}
+
+# 在仓库根目录打包
+pnpm smoke
+
+# 在与 headless-kit 同级的 Vite 项目中安装
+pnpm add ../headless-kit/artifacts/vhhg-todo-0.1.0.tgz \\
+  ../headless-kit/artifacts/vhhg-kanban-0.1.0.tgz \\
+  ../headless-kit/artifacts/vhhg-agent-0.1.0.tgz`,
+    },
+    {
+      name: '初始化',
+      hint: '这是两个示例共享的 workspace.ts 源码。Todo 持有任务，看板按状态分列，助手确认后调用 Todo 创建任务。',
+      code: source,
+    },
+    {
+      name: vue ? 'Vue 绑定' : 'React 绑定',
+      hint:
+        '在示例目录下创建组件，复用 kit.ts 中的实例。' +
+        (vue ? '模板会自动解包 ref。' : 'Hook 会订阅快照并在卸载时取消订阅。'),
+      code: view,
+    },
+    {
+      name: '默认样式',
+      hint: '按需在入口引入 CSS，再给元素加类名。顶部色板通过改写容器变量换色。去掉 import 即可完全自定义。',
+      code: `import '@vhhg/todo/style.css'
+import '@vhhg/kanban/style.css'
+import '@vhhg/agent/style.css'
+
+/* 应用 CSS，选择器对应元素层级 */
+.hk-todo .hk-row .hk-title { font-weight: 500; }
+.hk-kanban .hk-column .hk-card { padding: 16px; }
+.hk-agent .hk-thread .hk-message { line-height: 1.7; }
+
+/* 在共同的父容器上覆盖主题 */
+#app {
+  --hk-accent: #08795c;
+  --hk-radius: 8px;
+}`,
+    },
+  ]
+}

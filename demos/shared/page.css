@@ -1,0 +1,795 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.55 'Avenir Next',
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
+    sans-serif;
+  color: #222331;
+}
+:where(button:not(.hk-card, .hk-send)),
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+button:not(.hk-card, .hk-send) {
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:not(:disabled, :where(.hk-card, .hk-send, .primary)):hover {
+  color: var(--hk-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--hk-accent);
+  outline-offset: 2px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+h2 {
+  font-size: 19px;
+}
+.demo,
+[data-theme='0'] {
+  --hk-accent: #644bea;
+  --muted: #737889;
+  --line: #e8e9ef;
+  --hk-column-min: 0px;
+  --soft: color-mix(in srgb, var(--hk-accent) 9%, white);
+  --top: 70px;
+}
+[data-theme='1'] {
+  --hk-accent: #08795c;
+  --hk-radius: 8px;
+}
+[data-theme='2'] {
+  --hk-accent: #cb501e;
+  --hk-radius: 17px;
+}
+.top,
+.project,
+nav,
+dialog header,
+dialog footer,
+.hk-agent header,
+.details,
+.card-head,
+.hk-composer > div {
+  display: flex;
+  align-items: center;
+}
+.top {
+  height: var(--top);
+  border-bottom: 1px solid var(--line);
+  padding: 0 3%;
+  gap: 22px;
+}
+.top strong,
+.framework,
+.progress,
+.details span,
+.hk-agent header,
+.children label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.top strong {
+  font:
+    bold 20px 'Avenir Next',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.8px;
+}
+.top strong img {
+  width: 34px;
+}
+.framework {
+  padding-left: 22px;
+  border-left: 1px solid #dcdee5;
+  font-weight: 600;
+  color: #494e60;
+}
+.framework img {
+  width: 19px;
+}
+.swatches {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+.swatches button {
+  width: 26px;
+  height: 26px;
+  background: var(--hk-accent);
+  border: 4px solid white;
+  border-radius: 50%;
+}
+.swatches button[aria-pressed='true'] {
+  outline: 1px solid var(--hk-accent);
+  outline-offset: -1px;
+}
+.swatches svg {
+  width: 13px;
+  color: white;
+  stroke-width: 3;
+}
+button.secondary {
+  border: 1px solid #dddfe7;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px #26244808;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 410px);
+  max-width: 1820px;
+  margin: auto;
+}
+main {
+  padding: 36px clamp(20px, 2.9vw, 56px);
+  min-width: 0;
+}
+.project {
+  gap: 12px;
+}
+.project-icon {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--hk-accent);
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+.project-icon svg {
+  width: 26px;
+  height: 26px;
+}
+.project small,
+.local {
+  background: #f3f4f8;
+  color: #626678;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.progress {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.progress i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--hk-accent) var(--fill), #ebecf1 0);
+  mask: radial-gradient(closest-side, transparent 67%, black 71%);
+}
+nav {
+  margin: 24px 0 22px;
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+}
+nav button[aria-pressed] {
+  height: 54px;
+  color: var(--muted);
+  position: relative;
+  font-weight: 500;
+  padding: 0 4px;
+}
+nav button[aria-pressed='true'] {
+  color: var(--hk-accent);
+}
+nav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  background: currentColor;
+  height: 3px;
+  width: 100%;
+  border-radius: 3px;
+}
+button.primary {
+  padding: 9px 16px;
+  font-weight: 500;
+  border-radius: 9px;
+  background: var(--hk-accent);
+  color: white;
+}
+button.primary:hover,
+.hk-send:hover {
+  filter: brightness(0.94);
+}
+nav .primary,
+dialog footer .primary {
+  margin-left: auto;
+}
+nav .primary {
+  margin-bottom: 8px;
+}
+.mobile {
+  display: none;
+}
+.hk-kanban {
+  min-height: calc(100dvh - 310px);
+  overflow: visible;
+}
+.hk-heading b {
+  font-size: 12px;
+  color: #75798a;
+  background: #e7e9ef;
+  border-radius: 7px;
+  padding: 0 6px;
+  font-weight: 500;
+}
+.status {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed #8c92a3;
+}
+[data-stage='doing'] .status {
+  border: 2px solid var(--hk-accent);
+  background: linear-gradient(90deg, var(--hk-accent) 50%, transparent 50%);
+}
+[data-stage='done'] .status {
+  background: #1caa78;
+  border: none;
+  color: white;
+}
+.status svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3.5;
+}
+.hk-heading button,
+.hk-agent header button,
+dialog header button {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+}
+.hk-card {
+  display: block;
+  position: relative;
+  width: 100%;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.hk-card:hover {
+  box-shadow: 0 4px 14px #29215b0d;
+}
+.cover {
+  display: block;
+  aspect-ratio: 2.65;
+  border-radius: 7px;
+  margin: -5px -5px 13px;
+  background: center / cover url(./wave.svg);
+}
+[data-cover='vinyl'] {
+  background-image: url(./vinyl.svg);
+}
+.card-head {
+  margin-bottom: 8px;
+  min-height: 21px;
+}
+.card-head svg {
+  margin-left: auto;
+  color: #9195a4;
+}
+.tag {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: #7244ba;
+  background: #f2eafe;
+}
+[data-tag='开发'] {
+  color: #2866bc;
+  background: #e3efff;
+}
+[data-tag='运营'] {
+  color: #b95323;
+  background: #ffebdb;
+}
+[data-tag='产品'] {
+  color: #06765b;
+  background: #dbf6ed;
+}
+[data-tag='测试'] {
+  color: #aa3c74;
+  background: #ffe8f2;
+}
+.hk-card strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.details {
+  margin-top: 16px;
+  gap: 13px;
+}
+.details span,
+.date {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 4px;
+  white-space: nowrap;
+}
+.details svg {
+  width: 15px;
+  height: 15px;
+}
+.details b {
+  margin-left: auto;
+  border-radius: 50%;
+  background: #ded7ff;
+  color: #5736a0;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 500;
+}
+.details [data-owner='夏'] {
+  color: #a54823;
+  background: #ffdec7;
+}
+.details [data-owner='林'] {
+  color: #29549b;
+  background: #d5e5ff;
+}
+.details [data-owner='周'] {
+  color: #166551;
+  background: #cfefe6;
+}
+.details [data-owner='陈'] {
+  color: #973b77;
+  background: #f9d3e6;
+}
+.details:empty {
+  margin: 0;
+}
+.add {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 6px;
+}
+.hk-title {
+  justify-content: flex-start;
+}
+.hk-row select {
+  border: 0;
+  background: #f4f5fa;
+  padding: 7px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.hk-agent {
+  height: calc(100dvh - var(--top));
+  position: sticky;
+  top: 0;
+  border-left: 1px solid var(--line);
+  padding: 26px clamp(18px, 1.8vw, 32px);
+  min-width: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hk-accent) 4%, white), white 55%);
+}
+.hk-agent header {
+  font-weight: 600;
+  font-size: 16px;
+}
+.hk-agent header > svg {
+  color: var(--hk-accent);
+  width: 21px;
+  height: 21px;
+}
+.local {
+  font-size: 11px;
+  background: var(--soft);
+  color: var(--hk-accent);
+}
+.welcome {
+  text-align: center;
+  margin-block: auto;
+  padding: 12px 1px 40px;
+}
+.orb {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 14px;
+  stroke: var(--hk-accent);
+  fill: none;
+  stroke-width: 1.1;
+  opacity: 0.8;
+  filter: drop-shadow(0px 4px 12px color-mix(in srgb, var(--hk-accent) 32%, transparent));
+}
+.welcome p {
+  margin: 10px auto 28px;
+  line-height: 1.8;
+  color: var(--muted);
+  font-size: 13px;
+}
+.welcome button {
+  width: 100%;
+  justify-content: start;
+  font-size: 13px;
+  gap: 10px;
+  text-align: left;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  padding: 13px;
+  border-radius: var(--hk-radius, 12px);
+  background: white;
+}
+.welcome button svg:first-child {
+  color: var(--hk-accent);
+}
+.welcome button svg:last-child {
+  margin-left: auto;
+  color: #9b9cab;
+  width: 15px;
+}
+.hk-composer {
+  background: white;
+  box-shadow: 0 3px 14px #2020500a;
+}
+.hk-composer textarea {
+  font-size: 14px;
+  resize: none;
+}
+.hk-composer > div {
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.hk-send {
+  border-radius: 9px;
+}
+.hk-composer .file {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  padding: 5px;
+  margin-bottom: 7px;
+  border-radius: 6px;
+}
+.proposal {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 12px;
+}
+.proposal strong {
+  display: block;
+  margin-bottom: 10px;
+}
+.proposal button {
+  margin-right: 14px;
+}
+.proposal span {
+  color: var(--hk-accent);
+}
+[role='alert'],
+.danger {
+  color: #b6333e;
+}
+dialog {
+  color: inherit;
+  padding: 24px;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 14px 90px #19182a30;
+  width: min(440px, 94vw);
+}
+dialog::backdrop {
+  background: #17152b5c;
+  backdrop-filter: blur(3px);
+}
+dialog header {
+  margin-bottom: 22px;
+}
+dialog footer {
+  margin-top: 24px;
+}
+.editor,
+.children {
+  display: grid;
+  gap: 14px;
+}
+.editor label,
+.children b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.editor input,
+.editor select,
+.children input:not([type='checkbox']) {
+  display: block;
+  padding: 10px 12px;
+  margin-top: 5px;
+  border: 1px solid #dcdee7;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  font-size: 14px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.children {
+  margin-top: 18px;
+  gap: 8px;
+}
+.children label {
+  overflow-wrap: anywhere;
+}
+.children input {
+  accent-color: var(--hk-accent);
+}
+.children form {
+  display: flex;
+  gap: 12px;
+}
+.guide {
+  width: min(720px, 94vw);
+}
+.guide nav {
+  margin: 0 0 15px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.guide p {
+  color: var(--muted);
+}
+.snippet {
+  position: relative;
+}
+.snippet button {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  padding: 5px 10px;
+  background: #39374c;
+  color: white;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.snippet button:not(:disabled):hover {
+  color: #cccaff;
+}
+pre {
+  padding: 50px 18px 20px;
+  background: #201f2e;
+  color: #edf0fc;
+  border-radius: 12px;
+  overflow: auto;
+  max-height: 50vh;
+  font:
+    13px/1.7 'SFMono-Regular',
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+@media (max-width: 1220px) {
+  main {
+    padding: 28px 22px;
+  }
+  .hk-kanban {
+    gap: 10px;
+  }
+  .hk-column {
+    padding: 9px;
+    gap: 10px;
+  }
+  .hk-card {
+    padding: 13px;
+  }
+  .details {
+    gap: 8px;
+  }
+}
+@media (max-width: 1070px) {
+  .mobile {
+    display: flex;
+  }
+  .layout {
+    display: block;
+  }
+  .hk-agent {
+    display: none;
+  }
+  [data-view='chat'] main {
+    padding-bottom: 0;
+  }
+  [data-view='chat'] nav {
+    margin-bottom: 0;
+  }
+  [data-view='chat'] .hk-agent {
+    display: flex;
+    height: calc(100dvh - 220px);
+    min-height: 450px;
+    border: none;
+    max-width: 700px;
+    margin: auto;
+  }
+  .welcome {
+    width: min(100%, 370px);
+    margin: auto;
+  }
+}
+@media (max-width: 730px) {
+  .demo {
+    --top: 60px;
+  }
+  .top {
+    padding: 0 14px;
+    gap: 12px;
+  }
+  .top strong {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .top strong img {
+    width: 26px;
+  }
+  .framework {
+    border: none;
+    padding: 0;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .framework img {
+    width: 16px;
+  }
+  .swatches {
+    gap: 1px;
+  }
+  .swatches button {
+    width: 23px;
+    height: 23px;
+  }
+  button.code {
+    padding: 7px;
+  }
+  .code span,
+  .date {
+    display: none;
+  }
+  main {
+    padding: 22px 14px;
+  }
+  .project {
+    gap: 8px;
+  }
+  .project-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .project-icon svg {
+    width: 22px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .progress {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .progress i {
+    width: 17px;
+    height: 17px;
+  }
+  nav {
+    gap: 14px;
+    margin: 12px 0 15px;
+  }
+  nav button[aria-pressed] {
+    padding: 0;
+    gap: 4px;
+  }
+  nav .primary {
+    font-size: 13px;
+    padding: 8px 10px;
+    margin: 0 0 0 auto;
+    gap: 4px;
+  }
+  .hk-kanban {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hk-column {
+    padding: 12px;
+  }
+  .hk-card {
+    padding: 16px;
+  }
+  .cover {
+    max-height: 140px;
+  }
+  .hk-row {
+    padding: 12px;
+    gap: 8px;
+  }
+  [data-view='chat'] .hk-agent {
+    padding: 14px 16px;
+    height: calc(100dvh - 184px);
+  }
+  .orb {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 6px;
+  }
+  .welcome {
+    padding: 6px 0;
+  }
+  .welcome p {
+    margin: 5px 0;
+  }
+  .welcome button {
+    padding: 9px;
+  }
+  dialog {
+    padding: 18px;
+  }
+  .guide nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .framework,
+  .project small {
+    display: none;
+  }
+  nav {
+    gap: 9px;
+  }
+}
