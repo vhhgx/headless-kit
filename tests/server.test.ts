@@ -86,3 +86,47 @@ it('keeps file bytes out of ongoing mobile updates and rejects foreign write ori
   await reader.cancel()
   await operation
 })
+it('routes mobile commands and validates draft versions at the server boundary', async () => {
+  const a = await createAgent({
+    storage: false,
+    actions: [
+      {
+        name: 'playlist',
+        description: 'songs',
+        schema: { type: 'object', properties: { count: { type: 'integer' } } },
+        preview: (p) => p,
+        execute: () => ({ id: 'list' }),
+      },
+    ],
+    provider: {
+      async *stream() {
+        yield { type: 'action', name: 'playlist', params: { count: 2 } }
+      },
+    },
+  })
+  const handler = createAgentHandler({ resolve: () => a })
+  const endpoint = 'https://app.example.org/api/chat'
+  const c = await createAgentClient({
+    endpoint,
+    fetch: async (_, init) => handler(new Request(endpoint, init)),
+  })
+  await c.memory.remember('jazz')
+  await c.memory.forget(c.getSnapshot().memories[0].id)
+  await c.sessions.create({ title: 'music' })
+  const key = c.getSnapshot().activeSessionId!
+  await c.sessions.select(key)
+  await c.sessions.draft(key, 'draft')
+  await c.send('a')
+  const draft = c.getSnapshot().drafts[0]
+  await c.actions.revise(draft.id, 1, { count: 4 })
+  await expect(c.actions.confirm(draft.id, 1)).rejects.toThrow('stale_draft')
+  await c.actions.confirm(draft.id, 2)
+  expect(a.actions.get(draft.id).result).toEqual({ id: 'list' })
+  await c.send('b')
+  await c.actions.cancel(c.getSnapshot().drafts[1].id, 1)
+  await c.stop()
+  await c.sessions.clear(key)
+  expect(c.getSnapshot().messages).toHaveLength(0)
+  await c.sessions.remove(key)
+  expect(c.getSnapshot().sessions).toHaveLength(0)
+})

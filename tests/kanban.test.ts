@@ -76,3 +76,16 @@ it('preserves independently archived children across a parent restore', async ()
   await k.cards.restore(b.id)
   expect(k.subtasks.getChildren('a')).toHaveLength(1)
 })
+it('enforces workflow rules on independent subtasks even when parent following is disabled', async () => {
+  const board = createKanban({
+    columns,
+    subtaskPolicy: { followParentColumn: false, allowIndependentMove: true },
+    transitions: { in: ['done'], done: [] },
+  })
+  const root = await board.cards.create({ columnId: 'in', title: 'work' })
+  const child = await board.subtasks.create(root.id, { title: 'testing' })
+  await board.subtasks.move(child.id, { toColumnId: 'done' })
+  expect(board.getCard(root.id).columnId).toBe('in')
+  expect(board.previewMove({ cardId: child.id, toColumnId: 'in' }).allowed).toBe(false)
+  expect(board.subtasks.getProgress(root.id).percent).toBe(100)
+})
