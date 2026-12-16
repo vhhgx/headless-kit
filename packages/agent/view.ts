@@ -2,9 +2,11 @@ import type { AgentState } from './sessions.js'
 import { isRunning } from './sessions.js'
 import type { Source } from '../shared/store.js'
 export type ChatSource<M> = Source<AgentState<M>> & {
-  send: (input: string) => Promise<unknown>
-  stop: () => Promise<unknown>
-  retry: () => Promise<unknown>
+  send: (
+    input: string | { text?: string; files?: readonly File[]; sessionId?: string },
+  ) => Promise<unknown>
+  stop: (sessionId?: string) => Promise<unknown>
+  retry: (sessionId?: string) => Promise<unknown>
 }
 export function selectChat<M>(state: AgentState<M>) {
   const session = state.sessions.find((s) => s.id === state.activeSessionId)

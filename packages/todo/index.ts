@@ -34,8 +34,11 @@ export type { StorageAdapter }
 export type CreateTask<M = unknown> = TaskInput<M> &
   Partial<Pick<TodoTask<M>, 'listId' | 'status' | 'repeat' | 'reminderAt' | 'pinned' | 'dueHasTime'>>
 export type TaskPatch<M> = Partial<Omit<CreateTask<M>, 'id' | 'parentId' | 'listId'>>
-export interface TodoOptions<M, C> extends Environment {
-  initialState?: Partial<TodoState<M, C>>
+export interface TodoOptions<M = unknown, C = unknown> extends Environment {
+  initialState?: Partial<Omit<TodoState<M, C>, 'lists' | 'tasks'>> & {
+    lists?: (Pick<TodoList, 'id' | 'name'> & Partial<TodoList>)[]
+    tasks?: (Pick<TodoTask<M>, 'title'> & Partial<TodoTask<M>>)[]
+  }
   storage?: StorageAdapter<TodoState<M, C>>
   scheduler?: ReminderScheduler
   subtaskPolicy?: SubtaskPolicy
@@ -60,9 +63,24 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
     {
       inboxId,
       lists: initial?.lists?.length
-        ? initial.lists
+        ? initial.lists.map((list, i) => ({
+            ...list,
+            name: title(list.name),
+            createdAt: list.createdAt ?? time,
+            updatedAt: list.updatedAt ?? time,
+            position: list.position ?? (i + 1) * 1024,
+          }))
         : [{ id: inboxId, name: 'Inbox', createdAt: time, updatedAt: time, position: 1024 }],
-      tasks: initial?.tasks ?? [],
+      tasks:
+        initial?.tasks?.map((task, i) => ({
+          ...task,
+          ...makeTask(task, task.createdAt ?? time, task.id ?? id(), task.position ?? (i + 1) * 1024),
+          listId: task.listId ?? inboxId,
+          pinned: task.pinned ?? false,
+          status: task.status ?? 'active',
+          updatedAt: task.updatedAt ?? time,
+          completedAt: task.status === 'completed' ? (task.completedAt ?? time) : undefined,
+        })) ?? [],
       checklist: initial?.checklist ?? [],
     },
     {
@@ -384,9 +402,15 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
         }),
       opts,
     ),
+    calendar: (day: number, q: TodoQuery<M> = {}) => {
+      const start = new Date(day)
+      const from = start.setHours(0, 0, 0, 0),
+        until = start.setDate(start.getDate() + 1)
+      return query(q).filter((t) => t.dueAt !== undefined && t.dueAt >= from && t.dueAt < until)
+    },
     smartList: (key: string) => {
       const q = opts.smartLists?.[key]
-      check(q, 'unknown_view')
+      check(q && Object.hasOwn(opts.smartLists!, key), 'unknown_view')
       return query(q)
     },
     groupBy: (field: Parameters<typeof groupTasks>[1], q?: TodoQuery<M>) =>

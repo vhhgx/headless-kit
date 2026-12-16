@@ -58,3 +58,21 @@ it('keeps counts, filters and grouping in sync', async () => {
   await t.tasks.remove(x.id)
   expect(t.stats().total).toBe(1)
 })
+it('accepts small seed objects and distinguishes a calendar day from a due-by view', async () => {
+  const date = now()
+  const todo = createTodo({
+    now,
+    initialState: {
+      lists: [{ id: 'main', name: 'work' }],
+      tasks: [
+        { id: 'a', title: 'today', dueAt: date },
+        { id: 'b', title: 'yesterday', dueAt: date - 86400000 },
+      ],
+    },
+  })
+  expect(todo.query({ view: 'today' })).toHaveLength(2)
+  expect(todo.calendar(date).map((t) => t.id)).toEqual(['a'])
+  await todo.tasks.complete('a')
+  expect(todo.calendar(date)).toEqual([])
+  expect(todo.calendar(date, { showCompleted: true })).toHaveLength(1)
+})
