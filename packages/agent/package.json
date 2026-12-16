@@ -43,6 +43,10 @@
     "./react": {
       "types": "./dist/agent/react.d.ts",
       "import": "./dist/agent/react.js"
+    },
+    "./windows": {
+      "types": "./dist/agent/windows.d.ts",
+      "import": "./dist/agent/windows.js"
     }
   },
   "peerDependencies": {

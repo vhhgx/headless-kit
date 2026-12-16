@@ -1,0 +1,20 @@
+import { expect, it, vi } from 'vitest'
+import { createWindowManager } from '../packages/agent/windows.js'
+it('focuses one window per id, preserves sessions and collapses overflow', () => {
+  const windows = createWindowManager<{ sessionId: string }>()
+  const first = windows.open({ id: 'a', type: 'agent', title: 'Chat', meta: { sessionId: 's' } })
+  const second = windows.open({ type: 'terminal', title: 'Terminal' })
+  const off = windows.subscribe(vi.fn())
+  windows.resize(first.id, { width: 1, height: 1 })
+  expect(windows.getLayout({ width: 1200, height: 700 }).tiles).toHaveLength(2)
+  windows.open(first)
+  expect(windows.fit({ width: 320, height: 500 }).tiles).toMatchObject([{ id: 'a', width: 320 }])
+  expect(windows.getSnapshot()[1].minimized).toBe(true)
+  windows.restore(second.id)
+  windows.maximize(second.id)
+  expect(windows.getLayout({ width: 1300, height: 800 }).overflow).toEqual(['a'])
+  windows.minimize(second.id)
+  windows.close(second.id)
+  off()
+  expect(windows.getSnapshot()[0].meta?.sessionId).toBe('s')
+})
