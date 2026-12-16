@@ -19,6 +19,10 @@
     "./provider": {
       "types": "./dist/agent/provider.d.ts",
       "import": "./dist/agent/provider.js"
+    },
+    "./attachments": {
+      "types": "./dist/agent/attachments.d.ts",
+      "import": "./dist/agent/attachments.js"
     }
   },
   "peerDependencies": {
