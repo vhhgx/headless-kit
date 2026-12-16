@@ -1,4 +1,4 @@
-import { check, createStore, title, uuid, events } from '../shared/store.js'
+import { KitError, check, createStore, title, uuid, events } from '../shared/store.js'
 import { type StorageAdapter } from './storage.js'
 import {
   type BoardState,
@@ -78,7 +78,7 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     columns: opts.columns.map(column),
     cards: (opts.cards ?? []).map((c, i) => ({
       ...makeTask(c, now(), c.id ?? id(), (i + 1) * 1024),
-      ...c,
+      columnId: c.columnId,
     })),
     checklist: [],
     revision: 0,
@@ -181,7 +181,7 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     s.cards.push(card)
     return card
   }
-  function execute(
+  function moveOnce(
     key: string,
     target: { toColumnId?: string; beforeCardId?: string; requestId?: string },
   ) {
@@ -201,12 +201,45 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
       target.requestId,
     )
   }
+  // A caller-provided request id identifies one operation, including its anchor.
+  const receipts = new Map<string, { signature: string; result: Promise<Card<M>> }>()
+  function execute(
+    key: string,
+    target: { toColumnId?: string; beforeCardId?: string; requestId?: string },
+  ) {
+    const requestId = target.requestId
+    if (requestId === undefined) return moveOnce(key, target)
+    if (!requestId.trim()) return Promise.reject(new KitError('empty_request_id'))
+    const signature = JSON.stringify([key, target.toColumnId, target.beforeCardId])
+    const cached = receipts.get(requestId)
+    if (cached)
+      return cached.signature === signature
+        ? cached.result
+        : Promise.reject(new KitError('request_id_conflict'))
+    const result = moveOnce(key, target).then(() => find(read().cards, key))
+    receipts.set(requestId, { signature, result })
+    result.then(
+      () => {
+        if (receipts.size > 512) receipts.delete(receipts.keys().next().value!)
+      },
+      () => receipts.delete(requestId),
+    )
+    return result
+  }
   function archive(key: string, value: boolean) {
     return write(value ? 'card:archived' : 'card:restored', (s) => {
       const branch = [find(s.cards, key), ...tree(s).getDescendants(key)]
       const at = now()
       for (const c of branch) {
-        c.archivedAt = value ? at : undefined
+        if (value) {
+          if (!active(c)) continue
+          c.archivedAt = at
+          c.archivedBy = key
+        } else {
+          if (c.archivedBy && c.archivedBy !== key) continue
+          delete c.archivedAt
+          delete c.archivedBy
+        }
         c.updatedAt = at
       }
     })
@@ -299,7 +332,23 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     },
     checklist: checklistApi<C>(
       () => read().checklist,
-      (fn) => write('checklist:updated', (s) => fn(s.checklist)),
+      (fn) =>
+        write('checklist:updated', (s) => {
+          const before = new Map(read().checklist.map((item) => [item.id, item]))
+          const result = fn(s.checklist)
+          const changed = new Set<string>()
+          for (const item of s.checklist) {
+            if (JSON.stringify(before.get(item.id)) !== JSON.stringify(item)) changed.add(item.taskId)
+            before.delete(item.id)
+          }
+          for (const item of before.values()) changed.add(item.taskId)
+          for (const key of changed) {
+            const c = find(s.cards, key)
+            check(active(c), 'archived')
+            c.updatedAt = now()
+          }
+          return result
+        }),
       opts,
     ),
     getColumns: () => groupCardsByColumn(read()),

@@ -21,6 +21,7 @@ export interface Column {
 export interface Card<M = unknown> extends Task<M> {
   columnId: string
   archivedAt?: number
+  archivedBy?: string
 }
 export interface BoardState<M = unknown, C = unknown> {
   columns: Column[]
