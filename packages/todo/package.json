@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/todo/index.d.ts",
       "import": "./dist/todo/index.js"
+    },
+    "./storage": {
+      "types": "./dist/todo/storage.d.ts",
+      "import": "./dist/todo/storage.js"
     }
   },
   "peerDependencies": {

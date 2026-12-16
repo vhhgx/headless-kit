@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/kanban/index.d.ts",
       "import": "./dist/kanban/index.js"
+    },
+    "./storage": {
+      "types": "./dist/kanban/storage.d.ts",
+      "import": "./dist/kanban/storage.js"
     }
   },
   "peerDependencies": {
