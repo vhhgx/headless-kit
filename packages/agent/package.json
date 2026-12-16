@@ -51,6 +51,10 @@
     "./websocket": {
       "types": "./dist/agent/websocket.d.ts",
       "import": "./dist/agent/websocket.js"
+    },
+    "./zephyr": {
+      "types": "./dist/agent/zephyr.d.ts",
+      "import": "./dist/agent/zephyr.js"
     }
   },
   "peerDependencies": {
