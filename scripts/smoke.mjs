@@ -4,6 +4,11 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([key]) => !/^npm_config_(?:verify_deps_before_run|npm_globalconfig|_jsr_registry)$/i.test(key),
+  ),
+)
 const root = fileURLToPath(new URL('..', import.meta.url))
 const out = join(root, 'artifacts')
 mkdirSync(out, { recursive: true })
@@ -30,13 +35,14 @@ try {
     const dir = join(root, 'packages', name)
     const [pack] = JSON.parse(
       execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', out], {
+        env,
         cwd: dir,
         encoding: 'utf8',
       }),
     )
     const cwd = join(temp, name)
     mkdirSync(cwd)
-    const run = (command, args) => execFileSync(command, args, { cwd, stdio: 'inherit' })
+    const run = (command, args) => execFileSync(command, args, { env, cwd, stdio: 'inherit' })
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
     run('npm', [
       'install',

@@ -68,5 +68,9 @@
     "vue": {
       "optional": true
     }
+  },
+  "description": "Headless chat sessions with memory, files, confirmed actions and mobile synchronization",
+  "scripts": {
+    "prepack": "pnpm -w build"
   }
 }

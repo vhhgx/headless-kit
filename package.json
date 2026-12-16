@@ -8,11 +8,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "lint": "oxlint packages tests scripts && prettier --check .",
+    "lint": "oxlint --deny-warnings packages tests scripts examples && prettier --check .",
     "format": "prettier --write .",
     "smoke": "pnpm build && node scripts/smoke.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm coverage && pnpm smoke",
-    "browser": "pnpm build && node scripts/browser-smoke.mjs"
+    "browser": "pnpm build && node scripts/browser-smoke.mjs",
+    "verify": "pnpm check && node scripts/browser-smoke.mjs"
   },
   "devDependencies": {
     "@types/jsdom": "^27",

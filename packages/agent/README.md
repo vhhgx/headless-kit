@@ -26,7 +26,7 @@ const finalText = textOf(reply)
 ```
 
 - 提供模型服务的基地址或完整 chat/completions 地址。不填 model 时会请求 models。只有一个候选时自动选用，多个候选时调用 `await agent.models()`，然后用 `sessions.update(id,{model})` 指定。无法列举模型的服务需要直接指定 model。兼容非流式 JSON 响应，必要时设置 `streaming:false`。
-- `await agent.sessions.create({title})` 创建并选择会话。也可在没有活动会话时直接 send。支持 `list/search via list(query)/get/select/messages/update/clear/remove`。update 可以修改标题、草稿、归档和置顶等字段。历史保留文件引用。
+- `await agent.sessions.create({title})` 创建并选择会话。也可在没有活动会话时直接 send。使用 `list(query)` 搜索，另有 get、select、messages、update、clear 和 remove。update 可以修改标题、草稿、归档和置顶等字段。历史保留文件引用。
 - `agent.send({sessionId,text,files,signal})` 支持多会话并行，单个会话同一时刻仅运行一轮。`stop(sessionId)` 取消指定会话的当前轮次，原发送 Promise 会拒绝。调用 `retry(sessionId)` 重新发送最后一条用户消息。错误状态和用量可从 runs 读取。
 - `subscribe` 订阅快照，`on('started'|'delta'|'finished'|'warning', callback)` 订阅事件。`useAgent(agent)` 从 `/vue` 或 `/react` 导入。通过 messages 的 parts 渲染文本、进度、附件、预览和执行结果。
 - 浏览器默认按 scope 和记忆命名空间使用 IndexedDB，Node 默认使用内存。传入 `storage:false` 禁用持久化。多个独立账号必须由宿主分配隔离的 scope 及存储键。

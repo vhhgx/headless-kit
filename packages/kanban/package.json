@@ -40,5 +40,9 @@
     "vue": {
       "optional": true
     }
+  },
+  "description": "Headless kanban boards with workflow guards and external data sources",
+  "scripts": {
+    "prepack": "pnpm -w build"
   }
 }

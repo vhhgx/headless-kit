@@ -48,5 +48,9 @@
     "vue": {
       "optional": true
     }
+  },
+  "description": "Headless todo lists, recurring tasks, checklists and smart views",
+  "scripts": {
+    "prepack": "pnpm -w build"
   }
 }
