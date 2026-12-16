@@ -1,0 +1,30 @@
+{
+  "name": "headless-kit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "lint": "oxlint packages tests scripts && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react": "^19",
+    "react-dom": "^19",
+    "vue": "^3.5",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0",
+    "@vitest/coverage-v8": "^4.0.0",
+    "prettier": "^3.6.0",
+    "oxlint": "^1.25.0",
+    "fake-indexeddb": "^6",
+    "jsdom": "^27",
+    "@types/jsdom": "^27"
+  }
+}

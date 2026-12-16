@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "packages",
+    "outDir": ".build",
+    "declaration": true,
+    "types": []
+  },
+  "include": ["packages/*/*.ts"]
+}
