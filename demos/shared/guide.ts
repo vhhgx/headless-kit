@@ -63,30 +63,42 @@ pnpm add ../headless-kit/artifacts/vhhg-todo-0.1.0.tgz \\
     },
     {
       name: '初始化',
-      hint: '这是两个示例共享的 workspace.ts 源码。Todo 持有任务，看板按状态分列，助手确认后调用 Todo 创建任务。',
-      code: source,
+      hint: '在浏览器项目中保存为 kit.ts。示例把初始化与本地模拟助手放在同一个文件，构建目标设为 ES2022。',
+      code:
+        source +
+        `
+export const { todo, board, agent } = await createWorkspace('${framework}')
+`,
     },
     {
       name: vue ? 'Vue 绑定' : 'React 绑定',
       hint:
-        '在示例目录下创建组件，复用 kit.ts 中的实例。' +
+        '与 kit.ts 放在同一个目录。' +
         (vue ? '模板会自动解包 ref。' : 'Hook 会订阅快照并在卸载时取消订阅。'),
       code: view,
     },
     {
       name: '默认样式',
-      hint: '按需在入口引入 CSS，再给元素加类名。顶部色板通过改写容器变量换色。去掉 import 即可完全自定义。',
+      hint: '在应用入口按需导入。类名层级见下方注释，React 使用 className。省略导入即可完全自定义。',
       code: `import '@vhhg/todo/style.css'
 import '@vhhg/kanban/style.css'
 import '@vhhg/agent/style.css'
 
-/* 应用 CSS，选择器对应元素层级 */
+// .hk-todo > .hk-row > .hk-title
+// .hk-kanban > .hk-column > .hk-card
+// .hk-agent > .hk-thread > .hk-message
+// .hk-agent > .hk-composer > .hk-send`,
+    },
+    {
+      name: '主题覆盖',
+      hint: '在应用样式表中设置变量，或用普通 CSS 覆盖默认规则。示例顶部的色板会切换容器上的变量。',
+      code: `/* 局部覆盖 */
 .hk-todo .hk-row .hk-title { font-weight: 500; }
 .hk-kanban .hk-column .hk-card { padding: 16px; }
 .hk-agent .hk-thread .hk-message { line-height: 1.7; }
 
 /* 在共同的父容器上覆盖主题 */
-#app {
+:root, .demo[data-theme] {
   --hk-accent: #08795c;
   --hk-radius: 8px;
 }`,
