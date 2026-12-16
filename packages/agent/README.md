@@ -142,3 +142,19 @@ GET 返回当前快照，SSE 连接初始和已提交的变更推送快照，生
 - `/zephyr` 的 `createZephyrRuntime(api,options)` 适配 Zephyr 全局 requirement session API。通过 `createAgent({mode:'delegated',runtime})` 接入。由 Zephyr 服务运行 CLI、控制权限及续接会话。该适配器使用会话级事件，项目卡片执行流可使用自定义 provider。
 - `/websocket` 的 `createWebSocketTransport` 允许自定义启动、解码、停止和断线续接。事件带 sessionId 和 runId。启用 resume 时由服务端提供事件序号及重放能力。
 - `/windows` 的 `createWindowManager()` 管理窗口注册、焦点、调整大小、最小化、最大化和平铺。通过 `open({id,type:'agent',title,meta:{sessionId}})` 绑定会话，`getLayout({width,height})` 获取几何信息，`fit` 把溢出窗口收入最小化列表。关闭窗口与停止生成分别调用。
+
+## 可选样式
+
+在应用入口显式引入 `import '@vhhg/agent/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。
+
+```html
+<section class="hk-agent">
+  <div class="hk-thread">
+    <div class="hk-message" data-role="user">你好</div>
+  </div>
+  <form class="hk-composer">
+    <textarea aria-label="消息"></textarea>
+    <button class="hk-send">发送</button>
+  </form>
+</section>
+```

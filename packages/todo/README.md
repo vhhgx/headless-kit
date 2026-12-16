@@ -65,3 +65,16 @@ todo.stats()
 `@vhhg/todo/orbit` 导出 `importOrbit`、`exportOrbit` 和 `orbitStorage`，可连接旧的嵌套清单。第一条清单作为收集箱，status 优先于旧 completed 标记，原 subtasks 对应 checklist。新增的层级与重复链接放在 kit 字段。旧应用对新增规则的理解有限，接入前请在副本中验证字段保留情况。
 
 纯日期、查询和进度函数在 `/core`。框架绑定分别为 `/vue`、`/react` 的 `useTodo(todo)`。
+
+## 可选样式
+
+在应用入口显式引入 `import '@vhhg/todo/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。
+
+```html
+<ul class="hk-todo">
+  <li class="hk-row" data-completed="false">
+    <input type="checkbox" aria-label="完成任务" />
+    <span class="hk-title">准备会议</span>
+  </li>
+</ul>
+```

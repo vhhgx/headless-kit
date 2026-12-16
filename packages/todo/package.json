@@ -2,9 +2,12 @@
   "name": "@vhhg/todo",
   "version": "0.1.0",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
-    "dist"
+    "dist",
+    "style.css"
   ],
   "types": "./dist/todo/index.d.ts",
   "exports": {
@@ -35,7 +38,8 @@
     "./orbit": {
       "types": "./dist/todo/orbit.d.ts",
       "import": "./dist/todo/orbit.js"
-    }
+    },
+    "./style.css": "./style.css"
   },
   "peerDependencies": {
     "vue": "^3.3.0",

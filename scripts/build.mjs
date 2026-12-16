@@ -13,6 +13,7 @@ for (const [pkg, deps] of Object.entries(units)) {
   }
   const manifest = JSON.parse(await readFile(dir + '/package.json', 'utf8'))
   for (const entry of Object.values(manifest.exports)) {
-    for (const file of Object.values(entry)) await readFile(dir + '/' + file)
+    for (const file of typeof entry === 'string' ? [entry] : Object.values(entry))
+      await readFile(dir + '/' + file)
   }
 }

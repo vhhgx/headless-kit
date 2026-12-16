@@ -2,9 +2,12 @@
   "name": "@vhhg/agent",
   "version": "0.1.0",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
-    "dist"
+    "dist",
+    "style.css"
   ],
   "types": "./dist/agent/index.d.ts",
   "exports": {
@@ -55,7 +58,8 @@
     "./zephyr": {
       "types": "./dist/agent/zephyr.d.ts",
       "import": "./dist/agent/zephyr.js"
-    }
+    },
+    "./style.css": "./style.css"
   },
   "peerDependencies": {
     "vue": "^3.3.0",

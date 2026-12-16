@@ -1,0 +1,38 @@
+@layer headless-kit {
+  .hk-todo {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--hk-text, #222331);
+    background: var(--hk-surface, white);
+    border: 1px solid var(--hk-border, #e4e5ed);
+    border-radius: var(--hk-radius, 12px);
+  }
+  .hk-todo .hk-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 15px;
+    overflow-wrap: anywhere;
+  }
+  .hk-todo .hk-row + .hk-row {
+    border-top: 1px solid var(--hk-border, #e4e5ed);
+  }
+  .hk-todo input[type='checkbox'] {
+    margin: 0;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--hk-accent, #644bea);
+    cursor: pointer;
+  }
+  .hk-todo .hk-title {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+  }
+  .hk-todo .hk-row[data-completed='true'] .hk-title {
+    color: var(--hk-muted, #6b7083);
+    text-decoration: line-through;
+  }
+}

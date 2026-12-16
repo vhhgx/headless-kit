@@ -53,8 +53,14 @@ try {
       join(out, pack.filename),
     ])
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    if (
+      !readFileSync(join(cwd, 'node_modules', pkg.name, pkg.exports['./style.css']), 'utf8').includes(
+        '.hk-' + name,
+      )
+    )
+      throw Error('missing package styles')
     const imports = Object.keys(pkg.exports)
-      .filter((k) => !['./react', './vue'].includes(k))
+      .filter((k) => !['./react', './vue', './style.css'].includes(k))
       .map((k) => "import '" + pkg.name + k.slice(1) + "'")
       .join('\n')
     writeFileSync(join(cwd, 'index.ts'), imports + '\n' + code)

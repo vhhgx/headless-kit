@@ -81,3 +81,16 @@ board.dispose()
 ### 多用户同步
 
 在 transport 中实现 `subscribe(receive)` 并返回取消函数。将服务端广播的完整快照交给 receive，实例会按版本号忽略旧快照，在未完成的写入结束后再应用推送。销毁实例时调用 `board.dispose()`。后端需要为每次提交分配单调递增的 revision。
+
+## 可选样式
+
+在应用入口显式引入 `import '@vhhg/kanban/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。
+
+```html
+<div class="hk-kanban">
+  <section class="hk-column" data-over="false">
+    <header class="hk-heading">待办</header>
+    <button class="hk-card" draggable="true">准备会议</button>
+  </section>
+</div>
+```

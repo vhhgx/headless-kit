@@ -1,0 +1,45 @@
+@layer headless-kit {
+  .hk-kanban {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(var(--hk-column-min, 15rem), 1fr);
+    gap: 16px;
+    overflow-x: auto;
+    color: var(--hk-text, #222331);
+  }
+  .hk-kanban .hk-column {
+    padding: 12px;
+    border-radius: calc(var(--hk-radius, 12px) + 4px);
+    background: var(--hk-track, #f4f5f8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hk-kanban .hk-column[data-over='true'] {
+    box-shadow: inset 0 0 0 2px var(--hk-accent, #644bea);
+  }
+  .hk-kanban .hk-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+    font-weight: 600;
+  }
+  .hk-kanban .hk-card {
+    background: var(--hk-surface, white);
+    border-radius: var(--hk-radius, 12px);
+    border: 1px solid var(--hk-border, #e4e5ed);
+    box-shadow: 0 2px 3px #25294c08;
+    padding: 16px;
+    text-align: start;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  .hk-kanban .hk-card[draggable='true'] {
+    cursor: grab;
+  }
+  .hk-kanban .hk-card:is(:focus-visible, :hover) {
+    border-color: var(--hk-accent, #644bea);
+  }
+}
