@@ -280,10 +280,11 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
       }),
   }
   const tasks = {
-    place: (key: string, target: { meta?: Partial<M>; beforeTaskId?: string }) =>
+    place: (key: string, target: { meta?: Partial<M>; status?: TodoStatus; beforeTaskId?: string }) =>
       write((s) => {
         const t = find(s.tasks, key)
         if (target.meta) t.meta = { ...t.meta, ...target.meta } as M
+        if (target.status) transition(s, t, target.status)
         touch(s, t)
         place(
           s.tasks.filter((i) => i.listId === t.listId && i.parentId === t.parentId),

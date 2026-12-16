@@ -31,7 +31,7 @@ await todo.tasks.complete(child.id)
 ## 清单和任务
 
 - `lists.all/create/update/reorder/remove`。收集箱受保护。删除清单默认把任务移入收集箱，显式传入 `cascade` 才会删除清单中的任务。
-- `tasks.create/get/update/updateMeta/move/place/reorder/setParent`。移动父任务时后代跟随。用 `place(id,{meta,beforeTaskId})` 在一次提交内调整同清单同级任务的业务字段和顺序。
+- `tasks.create/get/update/updateMeta/move/place/reorder/setParent`。移动父任务时后代跟随。用 `place(id,{meta,status,beforeTaskId})` 在一次提交内调整同清单同级任务的业务字段、完成状态和顺序。
 - `complete/reopen/toggle/abandon/trash/restore` 变更单条任务。通过策略开启父任务完成时联动子任务，或所有子任务完成时联动父任务。`remove` 永久删除该分支和检查项。
 - `subtasks` 除创建与编辑外提供 `getTree/getChildren/getParent/getAncestors/getDescendants/getProgress`。进度按直接子任务计算。重复项仅从 active 转为 completed 时生成下一条，跳过已错过的周期并保留月末锚点。重新完成已经派生过下一条的任务不会重复派生。新实例保留标题、优先级、截止规则和父级，不复制备注、标签、检查项、提醒或业务扩展数据。
 - `checklist.add/list/update/rename/toggle/reorder/remove/getProgress`。通过第二个泛型扩展检查项元数据。也可从 `@vhhg/todo/checklist` 导入独立的 `createChecklist()`。
