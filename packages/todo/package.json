@@ -19,6 +19,10 @@
     "./checklist": {
       "types": "./dist/todo/checklist.d.ts",
       "import": "./dist/todo/checklist.js"
+    },
+    "./core": {
+      "types": "./dist/todo/core.d.ts",
+      "import": "./dist/todo/core.js"
     }
   },
   "peerDependencies": {
