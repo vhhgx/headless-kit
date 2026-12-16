@@ -332,3 +332,4 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
   }
 }
 export type Kanban<M = unknown, C = unknown> = ReturnType<typeof createKanban<M, C>>
+export { createBoardView, type ExternalSource } from './source.js'

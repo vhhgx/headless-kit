@@ -262,6 +262,19 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
       }),
   }
   const tasks = {
+    place: (key: string, target: { meta?: Partial<M>; beforeTaskId?: string }) =>
+      write((s) => {
+        const t = find(s.tasks, key)
+        if (target.meta) t.meta = { ...t.meta, ...target.meta } as M
+        touch(s, t)
+        place(
+          s.tasks.filter((i) => i.listId === t.listId && i.parentId === t.parentId),
+          key,
+          target.beforeTaskId,
+        )
+        return t
+      }),
+
     get: (key: string) => find(read().tasks, key),
     create: (input: CreateTask<M>) => write((s) => add(s, input)),
     update: (key: string, patch: TaskPatch<M>) =>
