@@ -13,10 +13,11 @@
     "smoke": "pnpm build && node scripts/smoke.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm coverage && pnpm smoke",
     "browser": "pnpm build && node scripts/browser-smoke.mjs",
-    "verify": "pnpm check && node scripts/browser-smoke.mjs",
+    "verify": "pnpm check && node scripts/browser-smoke.mjs && pnpm --filter \"demo-*\" run build && node scripts/demos-smoke.mjs",
     "demo:vue": "pnpm build && pnpm --filter demo-vue dev",
     "demo:react": "pnpm build && pnpm --filter demo-react dev",
-    "demos:build": "pnpm build && pnpm --filter \"demo-*\" run build"
+    "demos:build": "pnpm build && pnpm --filter \"demo-*\" run build",
+    "demos:test": "pnpm demos:build && node scripts/demos-smoke.mjs"
   },
   "devDependencies": {
     "@types/jsdom": "^27",
