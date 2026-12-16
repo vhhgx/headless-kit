@@ -118,7 +118,8 @@ export function createStore<S extends object>(initial: S, opts: StoreOptions<S> 
     preview(transform: (previous: S) => S) {
       return enqueue(async () => {
         check(initialized, 'not_initialized')
-        publish(transform(state))
+        const next = transform(state)
+        if (next !== state) publish(next)
       })
     },
     change,

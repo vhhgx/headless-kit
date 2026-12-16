@@ -54,6 +54,7 @@ export type Preview =
   | { allowed: true; index: number; fromColumnId: string; toColumnId: string; reorder: boolean }
 export const active = <M>(c: Card<M>) => c.archivedAt === undefined
 export function validateBoard<M>(s: BoardState<M>, rules: Rules<M> = {}) {
+  check(Number.isSafeInteger(s.revision) && s.revision >= 0, 'invalid_revision')
   unique(s.columns)
   validateTasks(s.cards, s.checklist, rules.subtaskPolicy?.maxDepth)
   for (const column of s.columns) {

@@ -42,6 +42,7 @@ export interface BoardOptions<M = unknown, C = unknown> extends Rules<M>, Enviro
   storage?: StorageAdapter<BoardState<M, C>>
   transport?: {
     load: () => Promise<BoardState<M, C>>
+    subscribe?: (receive: (snapshot: BoardState<M, C>) => void) => () => void
     execute: (command: BoardCommand<M, C>) => Promise<BoardState<M, C>>
   }
   isCompleted?: (card: Card<M>) => boolean
@@ -99,6 +100,19 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     validate: (s) => validateBoard(s, opts),
   })
   const read = store.getSnapshot
+  // Queue live snapshots behind pending writes so rollback never overwrites a newer revision.
+  let disposed = false
+  const unsubscribe = remote?.subscribe?.((snapshot) => {
+    if (disposed) return
+    const incoming = structuredClone(snapshot)
+    void store
+      .preview((current) => {
+        if (disposed || incoming.revision <= current.revision) return current
+        validateBoard(incoming, opts)
+        return incoming
+      })
+      .catch((error) => (opts.onError ?? console.error)(error))
+  })
   const done = opts.isCompleted ?? ((c: Card<M>) => c.columnId === 'done')
   const tree = (s: State) => hierarchy(() => s.cards, done)
   const history: BoardChange[] = [],
@@ -129,7 +143,9 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
           : undefined,
         after(_, s, prev) {
           const limit = opts.historyLimit ?? 50
-          if (type === 'undo') {
+          if (remote) {
+            // The server owns undo and redo in collaborative mode.
+          } else if (type === 'undo') {
             past.pop()
             future.push(prev)
           } else {
@@ -309,6 +325,12 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
   }
   return {
     ready: store.ready,
+    dispose() {
+      if (!disposed) {
+        disposed = true
+        unsubscribe?.()
+      }
+    },
     subscribe: store.subscribe,
     on: bus.on,
     getSnapshot: read,
@@ -317,7 +339,13 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     query,
     canMove,
     async reload() {
-      await store.reload()
+      if (remote) {
+        const next = await remote.load()
+        await store.preview((current) => {
+          validateBoard(next, opts)
+          return next.revision < current.revision ? current : structuredClone(next)
+        })
+      } else await store.reload()
       past.length = 0
       future.length = 0
     },

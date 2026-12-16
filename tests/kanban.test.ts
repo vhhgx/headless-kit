@@ -89,3 +89,30 @@ it('enforces workflow rules on independent subtasks even when parent following i
   expect(board.previewMove({ cardId: child.id, toColumnId: 'in' }).allowed).toBe(false)
   expect(board.subtasks.getProgress(root.id).percent).toBe(100)
 })
+it('holds pushed revisions until rollback finishes and ignores old snapshots', async () => {
+  const base = createKanban({ columns }).getSnapshot()
+  let receive!: (snapshot: typeof base) => void
+  const dispose = vi.fn()
+  const b = createKanban({
+    columns,
+    transport: {
+      load: async () => base,
+      subscribe(fn) {
+        receive = fn
+        return dispose
+      },
+      async execute() {
+        receive({ ...base, revision: 3 })
+        receive({ ...base, revision: 2 })
+        throw Error('conflict')
+      },
+    },
+  })
+  await b.ready
+  await expect(b.cards.create({ title: 'race', columnId: 'in' })).rejects.toThrow('conflict')
+  await b.reload()
+  expect(b.getSnapshot().revision).toBe(3)
+  expect(b.getCards()).toHaveLength(0)
+  b.dispose()
+  expect(dispose).toHaveBeenCalledOnce()
+})
