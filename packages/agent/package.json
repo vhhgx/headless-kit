@@ -15,6 +15,10 @@
     "./storage": {
       "types": "./dist/agent/storage.d.ts",
       "import": "./dist/agent/storage.js"
+    },
+    "./provider": {
+      "types": "./dist/agent/provider.d.ts",
+      "import": "./dist/agent/provider.js"
     }
   },
   "peerDependencies": {

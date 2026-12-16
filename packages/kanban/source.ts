@@ -30,17 +30,15 @@ export function createBoardView<T>(
       revision: 0,
       checklist: [],
       columns: options.columns.map((c, i) => ({ ...c, position: c.position ?? i })),
-      cards: source
-        .getCards()
-        .map((row, i): Card<T> => ({
-          ...makeTask<T>(
-            { meta: row, title: source.getTitle(row), parentId: source.getParentId?.(row) },
-            0,
-            source.getId(row),
-            source.getPosition?.(row) ?? i,
-          ),
-          columnId: source.getColumnId(row),
-        })),
+      cards: source.getCards().map((row, i): Card<T> => ({
+        ...makeTask<T>(
+          { meta: row, title: source.getTitle(row), parentId: source.getParentId?.(row) },
+          0,
+          source.getId(row),
+          source.getPosition?.(row) ?? i,
+        ),
+        columnId: source.getColumnId(row),
+      })),
     }
     validateBoard(state, options)
     return state
