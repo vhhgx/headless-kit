@@ -31,6 +31,10 @@
     "./react": {
       "types": "./dist/todo/react.d.ts",
       "import": "./dist/todo/react.js"
+    },
+    "./orbit": {
+      "types": "./dist/todo/orbit.d.ts",
+      "import": "./dist/todo/orbit.js"
     }
   },
   "peerDependencies": {

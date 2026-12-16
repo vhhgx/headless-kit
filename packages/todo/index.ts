@@ -369,7 +369,19 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
     },
     checklist: checklistApi<C>(
       () => read().checklist,
-      (fn) => write((s) => fn(s.checklist)),
+      (fn) =>
+        write((s) => {
+          const before = new Map(read().checklist.map((c) => [c.id, c]))
+          const result = fn(s.checklist)
+          const changed = new Set<string>()
+          for (const c of s.checklist) {
+            if (JSON.stringify(c) !== JSON.stringify(before.get(c.id))) changed.add(c.taskId)
+            before.delete(c.id)
+          }
+          for (const c of before.values()) changed.add(c.taskId)
+          for (const taskId of changed) touch(s, find(s.tasks, taskId))
+          return result
+        }),
       opts,
     ),
     smartList: (key: string) => {
