@@ -23,6 +23,14 @@
     "./core": {
       "types": "./dist/todo/core.d.ts",
       "import": "./dist/todo/core.js"
+    },
+    "./vue": {
+      "types": "./dist/todo/vue.d.ts",
+      "import": "./dist/todo/vue.js"
+    },
+    "./react": {
+      "types": "./dist/todo/react.d.ts",
+      "import": "./dist/todo/react.js"
     }
   },
   "peerDependencies": {

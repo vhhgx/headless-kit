@@ -19,6 +19,14 @@
     "./core": {
       "types": "./dist/kanban/core.d.ts",
       "import": "./dist/kanban/core.js"
+    },
+    "./vue": {
+      "types": "./dist/kanban/vue.d.ts",
+      "import": "./dist/kanban/vue.js"
+    },
+    "./react": {
+      "types": "./dist/kanban/react.d.ts",
+      "import": "./dist/kanban/react.js"
     }
   },
   "peerDependencies": {

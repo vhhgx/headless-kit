@@ -35,6 +35,14 @@
     "./client": {
       "types": "./dist/agent/client.d.ts",
       "import": "./dist/agent/client.js"
+    },
+    "./vue": {
+      "types": "./dist/agent/vue.d.ts",
+      "import": "./dist/agent/vue.js"
+    },
+    "./react": {
+      "types": "./dist/agent/react.d.ts",
+      "import": "./dist/agent/react.js"
     }
   },
   "peerDependencies": {
