@@ -8,6 +8,14 @@
 | [@vhhg/kanban](packages/kanban/README.md) | `createKanban`、`createBoardView` | 工作流、拖放、泳道，或给已有任务加一个看板视图 |
 | [@vhhg/agent](packages/agent/README.md)   | `await createAgent`               | 多轮聊天、记忆、附件、需确认的应用动作         |
 
+## 运行 Vue 和 React 示例
+
+先在仓库根目录执行 `pnpm install --frozen-lockfile`，再运行 `pnpm demo:vue` 或 `pnpm demo:react`。两个项目都提供任务看板、待办、子任务、助手和可复制的接入代码。助手默认在本地模拟回复。
+
+- [Vue 3 项目](demos/vue) 和 [React 19 项目](demos/react) 使用同一套 [业务逻辑](demos/shared/workspace.ts)。
+- [示例接入指南](demos/README.md) 包含独立项目安装、框架订阅和默认样式。按需导入 `@vhhg/todo/style.css`、`@vhhg/kanban/style.css` 或 `@vhhg/agent/style.css` 后给模板加类名，使用 `--hk-accent` 和 `--hk-radius` 等 CSS 变量换肤。
+- `pnpm demos:test` 测试两个生产构建。运行 `pnpm verify` 可一起验证库和示例。
+
 ## 从本地安装
 
 在此仓库运行以下命令。开发环境使用 Node.js 24 和 pnpm 10。各包导出 ESM 及 TypeScript 类型。
