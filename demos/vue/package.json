@@ -1,0 +1,23 @@
+{
+  "name": "demo-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vhhg/todo": "workspace:*",
+    "@vhhg/kanban": "workspace:*",
+    "@vhhg/agent": "workspace:*",
+    "vue": "^3.5",
+    "lucide-vue-next": "^0.562.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0",
+    "typescript": "~5.9.3",
+    "@vitejs/plugin-vue": "^6",
+    "vue-tsc": "^3.1.0"
+  }
+}
