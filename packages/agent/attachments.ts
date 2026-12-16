@@ -123,3 +123,41 @@ export function createAttachments(opts: AttachmentOptions = {}) {
   }
   return { registerParser, validate, upload, resolve, remove }
 }
+
+// For compatible Files APIs. Keep service credentials on the host server.
+export function fileService(opts: {
+  endpoint: string
+  apiKey?: string
+  purpose?: string
+  fetch?: typeof fetch
+  headers?: HeadersInit
+  accept?: string[]
+}): Pick<AttachmentOptions, 'upload' | 'remove'> {
+  const request = opts.fetch ?? globalThis.fetch
+  const endpoint = opts.endpoint.replace(/\/+$/, '')
+  const headers = new Headers(opts.headers)
+  if (opts.apiKey) headers.set('Authorization', 'Bearer ' + opts.apiKey)
+  headers.delete('Content-Type')
+  return {
+    async upload(file, signal) {
+      check(!opts.accept || opts.accept.includes(file.type), 'unsupported_type')
+      const body = new FormData()
+      body.append('purpose', opts.purpose ?? 'user_data')
+      body.append('file', file)
+      const res = await request(endpoint, { method: 'POST', body, signal, headers, redirect: 'error' })
+      check(res.ok, 'upload_failed', 'File API HTTP ' + res.status)
+      const { id } = await res.json()
+      check(typeof id === 'string' && id.length > 0, 'invalid_file_id')
+      return { storageKey: id, providerFileId: id }
+    },
+    async remove(id) {
+      check(/^[a-zA-Z0-9_-]+$/.test(id), 'invalid_file_id')
+      const res = await request(endpoint + '/' + encodeURIComponent(id), {
+        headers,
+        method: 'DELETE',
+        redirect: 'error',
+      })
+      check(res.ok || res.status === 404, 'delete_failed')
+    },
+  }
+}

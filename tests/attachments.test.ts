@@ -28,3 +28,27 @@ it('keeps uploaded data outside session storage', async () => {
   await a.remove(f)
   expect(remove).toHaveBeenCalledWith('file')
 })
+it('uses multipart provider upload and sends only the provider id with chat', async () => {
+  const { fileService } = await import('../packages/agent/attachments.js')
+  const { createAgent } = await import('../packages/agent/index.js')
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ id: 'file-1' }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: 'ok' } }] }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+  const a = await createAgent({
+    storage: false,
+    model: 'demo',
+    fetch,
+    baseURL: '/v1',
+    attachments: fileService({ endpoint: '/v1/files', fetch }),
+  })
+  const file = await a.attachments.upload(new File(['pdf'], 'a.pdf', { type: 'application/pdf' }))
+  await a.send({ attachments: [file] })
+  expect(fetch.mock.calls[0][1].body.get('file').name).toBe('a.pdf')
+  expect(JSON.parse(fetch.mock.calls[1][1].body).messages.at(-1).content).toEqual([
+    { type: 'file', file: { file_id: 'file-1' } },
+  ])
+  await a.attachments.remove(file)
+  expect(fetch.mock.calls[2][0]).toBe('/v1/files/file-1')
+})
