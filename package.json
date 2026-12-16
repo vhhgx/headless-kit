@@ -4,12 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/build.mjs",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "oxlint packages tests scripts && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "smoke": "pnpm build && node scripts/smoke.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm coverage && pnpm smoke"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
