@@ -376,12 +376,12 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
           else parts.push({ ...event })
           if (Date.now() - last >= (opts.flushInterval ?? 32)) {
             last = Date.now()
-            await change(
-              (s) => {
-                requireItem(s.messages, messageId).parts = parts
-              },
-              { save: async () => {} },
-            )
+            await store.preview((s) => ({
+              ...s,
+              messages: s.messages.map((m) =>
+                m.id === messageId ? { ...m, parts: structuredClone(parts) } : m,
+              ),
+            }))
           }
         }
       }

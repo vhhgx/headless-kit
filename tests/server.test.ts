@@ -46,3 +46,43 @@ it('keeps a run alive through mobile disconnect, then reloads SQLite history', a
   expect(reloaded.sessions.list()).toHaveLength(2)
   db.close()
 })
+it('keeps file bytes out of ongoing mobile updates and rejects foreign write origins', async () => {
+  const endpoint = 'https://app.example.org/api/chat'
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const a = await createAgent({
+    flushInterval: 0,
+    storage: false,
+    provider: {
+      async *stream() {
+        yield { type: 'text', text: 'first' }
+        await pending
+        yield { type: 'text', text: 'second' }
+        await new Promise((r) => setTimeout(r, 200))
+      },
+    },
+  })
+  const handler = createAgentHandler({ resolve: () => a })
+  const bad = await handler(
+    new Request(endpoint, {
+      method: 'POST',
+      body: '{}',
+      headers: { 'Content-Type': 'application/json', origin: 'https://elsewhere.example.org' },
+    }),
+  )
+  expect(bad.status).toBe(403)
+  const response = await handler(new Request(endpoint, { headers: { accept: 'text/event-stream' } }))
+  const reader = response.body!.getReader()
+  await reader.read()
+  const operation = a.send({ files: [new File(['huge attachment'], 'a.txt')] })
+  const frame = async () => new TextDecoder().decode((await reader.read()).value)
+  expect(await frame()).toContain('huge attachment')
+  release()
+  const next = await frame()
+  expect(next).toContain('firstsecond')
+  expect(next).not.toContain('huge attachment')
+  await reader.cancel()
+  await operation
+})

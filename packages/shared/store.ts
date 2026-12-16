@@ -114,6 +114,13 @@ export function createStore<S extends object>(initial: S, opts: StoreOptions<S> 
         listeners.delete(fn)
       }
     },
+    // For transient displays only. Structural sharing avoids copying history on each token.
+    preview(transform: (previous: S) => S) {
+      return enqueue(async () => {
+        check(initialized, 'not_initialized')
+        publish(transform(state))
+      })
+    },
     change,
   }
 }

@@ -1,6 +1,6 @@
 import { KitError, freeze } from '../shared/store.js'
 import { parseSSE } from './provider.js'
-import type { AgentState } from './sessions.js'
+import type { AgentState, Message } from './sessions.js'
 import type { RemoteOptions, StorageAdapter } from './storage.js'
 export interface ClientOptions<M> extends RemoteOptions {
   cache?: StorageAdapter<AgentState<M>>
@@ -70,8 +70,22 @@ export async function createAgentClient<M = unknown>(opts: ClientOptions<M>) {
         if (!res.body) throw new KitError('missing_stream')
         for await (const frame of parseSSE(res.body)) {
           if (connection.signal.aborted) return
-          generation++
-          update(JSON.parse(frame))
+          const payload = JSON.parse(frame)
+          if (payload.type === 'stream') {
+            const messages = new Map<string, Message>(payload.messages.map((m: Message) => [m.id, m]))
+            update(
+              {
+                ...state,
+                messages: state.messages.map((m) =>
+                  m.status === 'streaming' ? (messages.get(m.id) ?? m) : m,
+                ),
+              },
+              false,
+            )
+          } else {
+            generation++
+            update(payload)
+          }
         }
       } catch (e) {
         if (!connection.signal.aborted) opts.onError?.(e)
@@ -79,7 +93,9 @@ export async function createAgentClient<M = unknown>(opts: ClientOptions<M>) {
       if (!connection.signal.aborted) timer = setTimeout(stream, opts.reconnectMs ?? 2000)
     }
     void stream()
-    return disconnect
+    return () => {
+      if (controller === connection) disconnect()
+    }
   }
   if (opts.cache && !opts.scope) throw new KitError('cache_scope_required')
   const cached = await opts.cache?.load()

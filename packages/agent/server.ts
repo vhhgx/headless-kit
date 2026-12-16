@@ -1,6 +1,6 @@
 import { check, KitError } from '../shared/store.js'
 import type { StorageAdapter } from './storage.js'
-import type { Agent } from './index.js'
+import type { Agent, AgentState } from './index.js'
 // Structural subset of node:sqlite DatabaseSync. The host owns the database lifecycle.
 export interface SqlDatabase {
   exec(sql: string): unknown
@@ -39,12 +39,23 @@ export function createAgentHandler<M>({ resolve, onError }: HandlerOptions<M>) {
         return eventStream(request, agent)
       }
       if (request.method !== 'POST') return json({ error: 'method' }, 405)
+      const origin = request.headers.get('origin')
+      if (origin && origin !== new URL(request.url).origin)
+        return json({ error: 'origin_mismatch' }, 403)
+      if (
+        !/^(application\/json|multipart\/form-data)(;|$)/i.test(
+          request.headers.get('content-type') ?? '',
+        )
+      )
+        return json({ error: 'invalid_content_type' }, 415)
       const form = request.headers.get('content-type')?.includes('multipart/form-data')
         ? await request.formData()
         : null
       const data = form ? JSON.parse(String(form.get('input'))) : await request.json()
       check(data && typeof data === 'object', 'invalid_input')
       const { op, id, version } = data
+      for (const field of ['id', 'key', 'text', 'title', 'model'])
+        if (field in data) check(typeof data[field] === 'string', 'invalid_input')
       if (['select', 'clear', 'remove', 'confirm', 'cancel', 'forget', 'draft', 'revise'].includes(op))
         check(typeof id === 'string', 'invalid_id')
       switch (op) {
@@ -114,6 +125,7 @@ function eventStream<M>(request: Request, agent: Agent<M>) {
       const encoder = new TextEncoder()
       let ended = false
       let dirty = false
+      let previous: AgentState<M> | undefined
       const push = () => {
         if (ended) return
         if ((controller.desiredSize ?? 1) <= 0) {
@@ -121,7 +133,14 @@ function eventStream<M>(request: Request, agent: Agent<M>) {
           return
         }
         dirty = false
-        controller.enqueue(encoder.encode('data: ' + JSON.stringify(agent.getSnapshot()) + '\n\n'))
+        const state = agent.getSnapshot()
+        // A preview changes only streaming messages. Full snapshots delimit persisted revisions.
+        const frame =
+          previous?.runs === state.runs
+            ? { type: 'stream', messages: state.messages.filter((m) => m.status === 'streaming') }
+            : state
+        previous = state
+        controller.enqueue(encoder.encode('data: ' + JSON.stringify(frame) + '\n\n'))
       }
       const off = agent.subscribe(() => {
         dirty = true
