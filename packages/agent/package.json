@@ -23,6 +23,10 @@
     "./attachments": {
       "types": "./dist/agent/attachments.d.ts",
       "import": "./dist/agent/attachments.js"
+    },
+    "./actions": {
+      "types": "./dist/agent/actions.d.ts",
+      "import": "./dist/agent/actions.js"
     }
   },
   "peerDependencies": {
