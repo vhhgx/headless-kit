@@ -11,22 +11,24 @@
     "lint": "oxlint packages tests scripts && prettier --check .",
     "format": "prettier --write .",
     "smoke": "pnpm build && node scripts/smoke.mjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm coverage && pnpm smoke"
+    "check": "pnpm typecheck && pnpm lint && pnpm coverage && pnpm smoke",
+    "browser": "pnpm build && node scripts/browser-smoke.mjs"
   },
   "devDependencies": {
+    "@types/jsdom": "^27",
     "@types/node": "^24.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "react": "^19",
-    "react-dom": "^19",
-    "vue": "^3.5",
-    "typescript": "~5.9.3",
-    "vitest": "^4.0.0",
     "@vitest/coverage-v8": "^4.0.0",
-    "prettier": "^3.6.0",
-    "oxlint": "^1.25.0",
     "fake-indexeddb": "^6",
     "jsdom": "^27",
-    "@types/jsdom": "^27"
+    "oxlint": "^1.25.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.6.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0",
+    "vue": "^3.5"
   }
 }
