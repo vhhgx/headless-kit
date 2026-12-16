@@ -1,5 +1,5 @@
 import { check, title, uuid } from '../shared/store.js'
-import type { Turn, ModelRequest, Provider } from './provider.js'
+import type { InputPart, Turn, ModelRequest, Provider } from './provider.js'
 import { completeText } from './provider.js'
 export interface Scope {
   userId?: string
@@ -65,7 +65,9 @@ function terms(text: string) {
   const tokens = text.toLowerCase().match(/[a-z0-9_]+|[\u3400-\u9fff]+/g) ?? []
   return new Set(
     tokens.flatMap((t) =>
-      /^[a-z0-9_]/.test(t) || t.length < 2 ? [t] : [...t.slice(1)].map((_, i) => t.slice(i, i + 2)),
+      /^[a-z0-9_]/.test(t) || t.length < 2
+        ? [t]
+        : Array.from(t.slice(1)).map((_, i) => t.slice(i, i + 2)),
     ),
   )
 }
@@ -105,6 +107,7 @@ export interface ContextOptions {
   summarize?: (transcript: string, signal: AbortSignal) => Promise<string>
 }
 export interface HistoryLine {
+  parts?: InputPart[]
   id: string
   role: 'user' | 'assistant'
   text: string
@@ -114,7 +117,7 @@ export interface Summary {
   text: string
 }
 export const estimateTokens = (text: string) =>
-  Math.ceil(text.replace(/[^\x00-\x7f]/g, 'xxxx').length / 3)
+  Math.ceil(text.replace(/[^\p{ASCII}]/gu, 'xxxx').length / 3)
 export function turnCost(turn: Turn, count = estimateTokens) {
   return (
     6 +
@@ -193,7 +196,7 @@ export async function buildContext(input: {
   // Reserve recent dialog before adding retrieved data. Never promote external content to system instructions.
   const recent: Turn[] = []
   for (const line of [...history].reverse()) {
-    const m: Turn = { role: line.role, content: line.text }
+    const m: Turn = { role: line.role, content: line.parts ?? line.text }
     if (cost(m) > left) break
     recent.unshift(m)
     left -= cost(m)

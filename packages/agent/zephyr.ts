@@ -27,7 +27,7 @@ export interface ZephyrOptions {
 // Bind to Zephyr's session endpoint. The CLI, history and permissions stay on its server.
 export function createZephyrRuntime(api: ZephyrAPI, options: ZephyrOptions = {}): Provider {
   const running = new Map<string, string>()
-  const bindings = new Map<string, string>()
+
   return {
     async stop(runId) {
       const id = running.get(runId)
@@ -48,10 +48,8 @@ export function createZephyrRuntime(api: ZephyrAPI, options: ZephyrOptions = {})
         )
         .join('\n')
       const id =
-        input.reference ??
-        bindings.get(input.sessionId) ??
-        (await api.createRequirementSession(projectId, content.slice(0, 40))).id
-      bindings.set(input.sessionId, id)
+        input.reference ?? (await api.createRequirementSession(projectId, content.slice(0, 40))).id
+
       input.signal.throwIfAborted()
       running.set(input.runId, id)
       let received = false

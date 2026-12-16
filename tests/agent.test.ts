@@ -133,3 +133,22 @@ it('supports managed and delegated models and resumes by reference', async () =>
   await a.send('next')
   expect(a.getSnapshot().runs.map((r) => r.status)).toEqual(['failed', 'completed', 'completed'])
 })
+it('re-resolves attachments across follow-ups and avoids duplicated prompts on retry', async () => {
+  const requests: ModelRequest[] = []
+  const a = await createAgent({
+    storage: false,
+    provider: {
+      async *stream(req) {
+        requests.push(req)
+        yield { type: 'text', text: 'ok' }
+      },
+    },
+    attachments: { upload: async () => ({ storageKey: 'pdf', providerFileId: 'remote' }) },
+  })
+  await a.send({ files: [new File(['pdf'], 'file.pdf')], text: 'summarize' })
+  await a.send('follow-up')
+  expect(JSON.stringify(requests[1].messages)).toContain('remote')
+  await a.retry()
+  expect(a.sessions.messages().filter((m) => m.role === 'user')).toHaveLength(2)
+  expect(requests[2].messages.filter((t) => t.content === 'follow-up')).toHaveLength(1)
+})

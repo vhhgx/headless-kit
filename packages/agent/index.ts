@@ -210,7 +210,7 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
       warn(error)
     }
   }
-  async function send(input: string | SendInput) {
+  async function run(input: string | SendInput, retryOf?: string) {
     const args = typeof input === 'string' ? { text: input } : input
     const text = args.text?.trim() ?? ''
     const files = args.files ?? []
@@ -260,7 +260,7 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
       }
       const history = sessions
         .messages(sessionId)
-        .filter((m) => m.status === 'completed')
+        .filter((m) => m.status === 'completed' && m.id !== retryOf)
         .map((m) => ({
           id: m.id,
           role: m.role,
@@ -278,6 +278,26 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
             .join('\n'),
         }))
         .filter((m) => m.text)
+      // Re-resolve the latest attachment turn on follow-ups, keeping the original message association.
+      if (!delegated && !refs.length) {
+        const prior = sessions
+          .messages(sessionId)
+          .filter(
+            (m) =>
+              m.role === 'user' &&
+              m.status === 'completed' &&
+              m.parts.some((p) => p.type === 'attachment'),
+          )
+          .at(-1)
+        if (prior) {
+          const line = history.find((h) => h.id === prior.id)
+          const parts: InputPart[] = []
+          if (textOf(prior)) parts.push({ type: 'text', text: textOf(prior) })
+          for (const part of prior.parts)
+            if (part.type === 'attachment') parts.push(await attachments.resolve(part.file, signal))
+          if (line) Object.assign(line, { parts })
+        }
+      }
       const references: unknown[] = []
       if (opts.memory?.enabled !== false && !delegated)
         references.push(...memory.search(text, opts.memory?.maxRecall).map((m) => m.content))
@@ -324,7 +344,8 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
         }
         if (text) user.parts.push({ type: 'text', text })
         for (const file of refs) user.parts.push({ type: 'attachment', file })
-        s.messages.push(user, {
+        if (!retryOf) s.messages.push(user)
+        s.messages.push({
           id: messageId,
           runId,
           sessionId,
@@ -344,8 +365,12 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
           check(!proposal, 'multiple_actions')
           proposal = event
         } else if (event.type === 'usage') usage = event.usage
-        else if (event.type === 'reference') reference = event.id
-        else {
+        else if (event.type === 'reference') {
+          reference = event.id
+          await change((s) => {
+            requireItem(s.sessions, sessionId).reference = event.id
+          })
+        } else {
           const previous = parts.at(-1)
           if (previous?.type === event.type) previous.text += event.text
           else parts.push({ ...event })
@@ -424,6 +449,7 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
       if (run) bus.emit({ type: 'finished', run })
     }
   }
+  const send = (input: string | SendInput) => run(input)
   async function stop(key = read().activeSessionId) {
     const run = read().runs.find((r) => r.sessionId === key && isRunning(r))
     if (!run) return false
@@ -437,11 +463,14 @@ export async function createAgent<M = unknown>(opts: AgentOptions<M> = {}) {
       .filter((m) => m.role === 'user')
       .at(-1)
     if (!last) throw new KitError('missing_message')
-    return send({
-      sessionId: key,
-      text: textOf(last),
-      attachments: last.parts.flatMap((p) => (p.type === 'attachment' ? [p.file] : [])),
-    })
+    return run(
+      {
+        sessionId: key,
+        text: textOf(last),
+        attachments: last.parts.flatMap((p) => (p.type === 'attachment' ? [p.file] : [])),
+      },
+      last.id,
+    )
   }
   return {
     getSnapshot: read,
