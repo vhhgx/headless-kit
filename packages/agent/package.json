@@ -47,6 +47,10 @@
     "./windows": {
       "types": "./dist/agent/windows.d.ts",
       "import": "./dist/agent/windows.js"
+    },
+    "./websocket": {
+      "types": "./dist/agent/websocket.d.ts",
+      "import": "./dist/agent/websocket.js"
     }
   },
   "peerDependencies": {
