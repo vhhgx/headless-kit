@@ -27,6 +27,14 @@
     "./actions": {
       "types": "./dist/agent/actions.d.ts",
       "import": "./dist/agent/actions.js"
+    },
+    "./server": {
+      "types": "./dist/agent/server.d.ts",
+      "import": "./dist/agent/server.js"
+    },
+    "./client": {
+      "types": "./dist/agent/client.d.ts",
+      "import": "./dist/agent/client.js"
     }
   },
   "peerDependencies": {
