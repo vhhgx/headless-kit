@@ -143,12 +143,10 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
           : undefined,
         after(_, s, prev) {
           const limit = opts.historyLimit ?? 50
-          if (remote) {
-            // The server owns undo and redo in collaborative mode.
-          } else if (type === 'undo') {
+          if (type === 'undo') {
             past.pop()
             future.push(prev)
-          } else {
+          } else if (!remote) {
             if (type === 'redo') future.pop()
             else future.length = 0
             past.push(prev)
