@@ -15,6 +15,10 @@
     "./storage": {
       "types": "./dist/todo/storage.d.ts",
       "import": "./dist/todo/storage.js"
+    },
+    "./checklist": {
+      "types": "./dist/todo/checklist.d.ts",
+      "import": "./dist/todo/checklist.js"
     }
   },
   "peerDependencies": {
