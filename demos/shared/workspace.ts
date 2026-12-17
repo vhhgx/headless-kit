@@ -2,7 +2,7 @@ import { createTodo, type TodoTask, type CreateTask, byPosition } from '@vhhg/to
 import { localStorageAdapter } from '@vhhg/todo/storage'
 import type { Fields, TaskRow } from '@vhhg/kanban/ui'
 import { createBoardView } from '@vhhg/kanban'
-import { createAgent, type Provider, type Draft } from '@vhhg/agent'
+import { createAgent, type Provider } from '@vhhg/agent'
 
 interface Meta {
   stage: string
@@ -22,17 +22,6 @@ export const stageOf = (t: Task) => (t.status === 'completed' ? 'done' : (t.meta
 export const roots = (tasks: readonly Task[]) => tasks.filter((t) => !t.parentId).sort(byPosition)
 export function cover(task: TaskRow) {
   return (task.meta as Meta | undefined)?.cover
-}
-export function draftStatus(drafts: Draft[], id: string, version: number) {
-  return drafts.find((d) => d.id === id && d.version === version)?.status ?? 'replaced'
-}
-export const outcomes = {
-  executing: '创建中…',
-  executed: '已创建任务',
-  cancelled: '已取消',
-  failed: '创建失败',
-  replaced: '已被新提案替换',
-  draft: '',
 }
 export function fields(
   title: string,

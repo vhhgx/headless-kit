@@ -11,7 +11,7 @@ body {
     sans-serif;
   color: #222331;
 }
-:where(button:not(.hk-card, .hk-send, .hk-widget *)),
+:where(button:not(.hk-card, .hk-send, .hk-widget *, .hk-agent header *, .proposal *)),
 :where(input, select, textarea):not(:where(.hk-widget *)) {
   font: inherit;
   color: inherit;
@@ -26,7 +26,7 @@ body {
     border-color 0.15s,
     color 0.15s;
 }
-button:not(.hk-card, .hk-send, .hk-widget *) {
+:where(button:not(.hk-card, .hk-send, .hk-widget *, .hk-agent header *, .proposal *)) {
   padding: 0;
   cursor: pointer;
   border: 0;
@@ -127,7 +127,7 @@ nav,
 .swatches {
   margin-left: auto;
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 .swatches button {
   width: 26px;
@@ -279,7 +279,6 @@ nav .primary {
   stroke-width: 3.5;
 }
 .hk-heading button,
-.hk-agent header button,
 .guide header button {
   margin-left: auto;
   width: 26px;
@@ -406,7 +405,7 @@ nav .primary {
   border-radius: 7px;
   font-size: 13px;
 }
-.hk-agent {
+.hk-agent[data-mode='embedded'] {
   height: calc(100dvh - var(--top));
   position: sticky;
   top: 0;
@@ -415,7 +414,13 @@ nav .primary {
   min-width: 0;
   background: linear-gradient(180deg, color-mix(in srgb, var(--hk-accent) 4%, white), white 55%);
 }
+.hk-agent header button {
+  width: 25px;
+  color: var(--muted);
+}
 .hk-agent header {
+  gap: 4px;
+  flex-wrap: wrap;
   font-weight: 600;
   font-size: 16px;
 }
@@ -598,7 +603,7 @@ pre {
   .layout {
     display: block;
   }
-  .hk-agent {
+  .hk-agent[data-mode='embedded'] {
     display: none;
   }
   [data-view='chat'] main {
@@ -607,7 +612,7 @@ pre {
   [data-view='chat'] nav {
     margin-bottom: 0;
   }
-  [data-view='chat'] .hk-agent {
+  [data-view='chat'] .hk-agent[data-mode='embedded'] {
     display: flex;
     height: calc(100dvh - 220px);
     min-height: 450px;
@@ -714,7 +719,7 @@ pre {
     padding: 12px;
     gap: 8px;
   }
-  [data-view='chat'] .hk-agent {
+  [data-view='chat'] .hk-agent[data-mode='embedded'] {
     padding: 14px 16px;
     height: calc(100dvh - 184px);
   }
@@ -747,5 +752,25 @@ pre {
   }
   nav {
     gap: 9px;
+  }
+}
+.hk-agent header .local {
+  padding: 2px 5px;
+}
+.hk-agent header button {
+  padding: 3px;
+}
+.hk-agent header button svg {
+  width: 16px;
+}
+.hk-agent header button:first-of-type {
+  margin-left: auto;
+}
+.hk-agent[data-mode='fullscreen'] {
+  padding: 24px;
+}
+@media (max-width: 360px) {
+  .hk-agent header .local {
+    display: none;
   }
 }
