@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync, readFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  unlinkSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -74,6 +82,36 @@ try {
       'index.ts',
     ])
     run('node', ['index.js'])
+    // Exercise each optional renderer with only its own peer installed.
+    const [widget, props, selector] = {
+      todo: ['TodoList', '{todo}', 'hk-todo'],
+      kanban: ['KanbanBoard', '{board:b}', 'hk-kanban'],
+      agent: ['AgentWindow', '{agent:chat}', 'hk-agent'],
+    }[name]
+    for (const framework of ['vue', 'react']) {
+      const peers = framework === 'vue' ? ['vue'] : ['react', 'react-dom']
+      for (const peer of peers)
+        symlinkSync(join(root, 'node_modules', peer), join(cwd, 'node_modules', peer), 'junction')
+      const setup = readFileSync(join(cwd, 'index.js'), 'utf8')
+      const render =
+        framework === 'vue'
+          ? `import {h} from 'vue'
+        import {renderToString} from 'vue/server-renderer'
+        const html=await renderToString(h(${widget},${props}))`
+          : `import {createElement} from 'react'
+        import {renderToString} from 'react-dom/server'
+        const html=renderToString(createElement(${widget},${props}))`
+      writeFileSync(
+        join(cwd, 'components.js'),
+        setup +
+          `
+import {${widget}} from '${pkg.name}/${framework}/components'
+        ${render}
+        if(!html.includes('${selector}')) throw Error('missing ${widget}')`,
+      )
+      run('node', ['components.js'])
+      for (const peer of peers) unlinkSync(join(cwd, 'node_modules', peer))
+    }
     console.log(pack.filename, pack.size, 'bytes OK')
   }
 } finally {
