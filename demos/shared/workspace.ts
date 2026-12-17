@@ -58,12 +58,17 @@ function samples() {
   })) {
     items.forEach((title, i) =>
       tasks.push({
+        id: parentId + '-step-' + i,
         parentId,
         title,
         status: i < (parentId === 'player' ? 2 : 1) ? 'completed' : 'active',
       }),
     )
   }
+  tasks.push(
+    { parentId: 'search-step-1', title: '撰写引导文案', status: 'completed' },
+    { parentId: 'search-step-1', title: '核对深色模式对比度' },
+  )
   return tasks
 }
 

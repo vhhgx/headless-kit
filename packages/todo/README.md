@@ -8,7 +8,7 @@ import { indexedDBStorage } from '@vhhg/todo/storage'
 
 const todo = createTodo<{ stage: string }>({
   storage: indexedDBStorage('my-app:user-42:todo'),
-  subtaskPolicy: { completeParentWhenAllDone: true, maxDepth: 5 },
+  subtaskPolicy: { completeParentWhenAllDone: true, maxDepth: 2 },
   smartLists: { urgent: { priority: 'high', view: 'week' } },
 })
 await todo.ready
@@ -65,6 +65,14 @@ todo.stats()
 `@vhhg/todo/orbit` 导出 `importOrbit`、`exportOrbit` 和 `orbitStorage`，可连接旧的嵌套清单。第一条清单作为收集箱，status 优先于旧 completed 标记，原 subtasks 对应 checklist。新增的层级与重复链接放在 kit 字段。旧应用对新增规则的理解有限，接入前请在副本中验证字段保留情况。
 
 纯日期、查询和进度函数在 `/core`。框架绑定分别为 `/vue`、`/react` 的 `useTodo(todo)`。
+
+## 任务层级
+
+默认最多三级，主任务、子任务、孙任务。主任务的深度为 0，因此 `subtaskPolicy.maxDepth` 默认为 2。设为 1 可限制到两级，设为 0 只允许主任务。同一父任务下的数量和检查项不受此限制。
+
+新建和更换父级都会检查深度，整组移动时包括所有后代。超限会拒绝写入并返回 `max_depth`。默认配置允许读取和编辑旧版保存的更深任务，保留原有层级。显式设置 maxDepth 时也会校验初始数据和已保存的快照。
+
+TodoList 默认按层级展开，点击箭头折叠当前分支。每行显示直接子任务的完成数和总数，点击标题打开详情。通过 `--hk-todo-indent` 调整缩进。到达上限后仍可添加检查项。
 
 ## 默认组件
 

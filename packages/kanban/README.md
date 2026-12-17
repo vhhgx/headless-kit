@@ -82,6 +82,12 @@ board.dispose()
 
 在 transport 中实现 `subscribe(receive)` 并返回取消函数。将服务端广播的完整快照交给 receive，实例会按版本号忽略旧快照，在未完成的写入结束后再应用推送。销毁实例时调用 `board.dispose()`。后端需要为每次提交分配单调递增的 revision。
 
+## 任务层级
+
+默认最多三级，主任务、子任务、孙任务。主任务的深度为 0，因此 `subtaskPolicy.maxDepth` 默认为 2。设为 1 可限制到两级，设为 0 只允许主任务。同一父任务下的数量和检查项不受此限制。
+
+新建和更换父级都会检查深度，整组移动时包括所有后代。超限会拒绝写入并返回 `max_depth`。默认配置允许读取和编辑旧版保存的更深任务，保留原有层级。显式设置 maxDepth 时也会校验初始数据和已保存的快照。
+
 ## 默认组件
 
 KanbanBoard 接受 createKanban 创建的 board。也可单独导入 TaskDetailPopover、TaskDetailPanel、SubtaskList、SubtaskInput 和 Checklist。使用 createBoardView 投影 Todo 时，同时传 todo 与 createTask 来编辑任务并映射新卡片所在列。 从 `@vhhg/kanban/vue/components` 或 `@vhhg/kanban/react/components` 引入 KanbanBoard，同时加载下面的样式。只用无头逻辑时可省略组件和 CSS。
