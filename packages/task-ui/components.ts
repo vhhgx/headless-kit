@@ -367,10 +367,12 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
         'aria-label': task ? '任务详情' : '新建任务',
         ...(!inline && {
           ref: (el: HTMLDialogElement | null) => {
-            if (el && !el.open) {
-              el.showModal()
-              if (!task) el.querySelector<HTMLInputElement>('[data-part=task-title]')?.focus()
-            }
+            if (el && !el.open)
+              queueMicrotask(() => {
+                if (!el.isConnected || el.open) return
+                el.showModal()
+                if (!task) el.querySelector<HTMLInputElement>('[data-part=task-title]')?.focus()
+              })
           },
           onCancel: (e: Event) => {
             e.preventDefault()

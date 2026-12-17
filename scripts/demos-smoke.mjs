@@ -45,7 +45,7 @@ try {
     await card('测试任务').click()
     await page.getByPlaceholder('添加子任务').fill('验收')
     await button('添加子任务').click()
-    await page.getByLabel('验收').check()
+    await page.getByRole('checkbox', { name: '验收', exact: true }).check()
     await button('保存修改').click()
     await card('测试任务').getByText('1/1').waitFor()
     await card('测试任务').dragTo(card('梳理新版本需求'))

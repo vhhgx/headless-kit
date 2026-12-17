@@ -1,2 +1,2 @@
 import { createWorkspace } from '../shared/workspace'
-export const { todo, board, agent } = await createWorkspace('vue')
+export const { todo, board, agent, createTask } = await createWorkspace('vue')

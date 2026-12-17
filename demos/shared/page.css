@@ -11,14 +11,12 @@ body {
     sans-serif;
   color: #222331;
 }
-:where(button:not(.hk-card, .hk-send)),
-input,
-select,
-textarea {
+:where(button:not(.hk-card, .hk-send, .hk-widget *)),
+:where(input, select, textarea):not(:where(.hk-widget *)) {
   font: inherit;
   color: inherit;
 }
-button {
+:where(button:not(.hk-widget *)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +26,7 @@ button {
     border-color 0.15s,
     color 0.15s;
 }
-button:not(.hk-card, .hk-send) {
+button:not(.hk-card, .hk-send, .hk-widget *) {
   padding: 0;
   cursor: pointer;
   border: 0;
@@ -38,10 +36,10 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-button:not(:disabled, :where(.hk-card, .hk-send, .primary)):hover {
+button:not(:disabled, :where(.hk-card, .hk-send, .primary, .hk-widget *)):hover {
   color: var(--hk-accent);
 }
-:focus-visible {
+:focus-visible:not(.hk-widget input, .hk-widget textarea, .hk-widget select) {
   outline: 2px solid var(--hk-accent);
   outline-offset: 2px;
 }
@@ -82,8 +80,8 @@ h2 {
 .top,
 .project,
 nav,
-dialog header,
-dialog footer,
+.guide header,
+.guide footer,
 .hk-agent header,
 .details,
 .card-head,
@@ -237,7 +235,7 @@ button.primary:hover,
   filter: brightness(0.94);
 }
 nav .primary,
-dialog footer .primary {
+.guide footer .primary {
   margin-left: auto;
 }
 nav .primary {
@@ -282,7 +280,7 @@ nav .primary {
 }
 .hk-heading button,
 .hk-agent header button,
-dialog header button {
+.guide header button {
   margin-left: auto;
   width: 26px;
   height: 26px;
@@ -517,7 +515,7 @@ dialog header button {
 .danger {
   color: #b6333e;
 }
-dialog {
+.guide {
   color: inherit;
   padding: 24px;
   border: none;
@@ -525,57 +523,15 @@ dialog {
   box-shadow: 0 14px 90px #19182a30;
   width: min(440px, 94vw);
 }
-dialog::backdrop {
+.guide::backdrop {
   background: #17152b5c;
   backdrop-filter: blur(3px);
 }
-dialog header {
+.guide header {
   margin-bottom: 22px;
 }
-dialog footer {
+.guide footer {
   margin-top: 24px;
-}
-.editor,
-.children {
-  display: grid;
-  gap: 14px;
-}
-.editor label,
-.children b {
-  font-size: 13px;
-  font-weight: 500;
-}
-.editor input,
-.editor select,
-.children input:not([type='checkbox']) {
-  display: block;
-  padding: 10px 12px;
-  margin-top: 5px;
-  border: 1px solid #dcdee7;
-  border-radius: 8px;
-  width: 100%;
-  min-width: 0;
-  background: white;
-  font-size: 14px;
-}
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.children {
-  margin-top: 18px;
-  gap: 8px;
-}
-.children label {
-  overflow-wrap: anywhere;
-}
-.children input {
-  accent-color: var(--hk-accent);
-}
-.children form {
-  display: flex;
-  gap: 12px;
 }
 .guide {
   width: min(720px, 94vw);
@@ -776,7 +732,7 @@ pre {
   .welcome button {
     padding: 9px;
   }
-  dialog {
+  .guide {
     padding: 18px;
   }
   .guide nav {

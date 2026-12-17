@@ -1,5 +1,6 @@
 import { createTodo, type TodoTask, type CreateTask, byPosition } from '@vhhg/todo'
 import { localStorageAdapter } from '@vhhg/todo/storage'
+import type { Fields, TaskRow } from '@vhhg/kanban/ui'
 import { createBoardView } from '@vhhg/kanban'
 import { createAgent, type Provider, type Draft } from '@vhhg/agent'
 
@@ -19,16 +20,8 @@ export const themes = ['鸢尾紫', '青松绿', '落日橙']
 export const prompts = ['总结当前项目进度', '有哪些任务正在进行？', '新建任务：整理用户反馈']
 export const stageOf = (t: Task) => (t.status === 'completed' ? 'done' : (t.meta?.stage ?? 'todo'))
 export const roots = (tasks: readonly Task[]) => tasks.filter((t) => !t.parentId).sort(byPosition)
-export const dueLabel = (t: Task) =>
-  t.dueAt ? new Date(t.dueAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' }) : ''
-export function dateField(t?: Task) {
-  if (!t?.dueAt) return ''
-  const d = new Date(t.dueAt)
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, '0'),
-    String(d.getDate()).padStart(2, '0'),
-  ].join('-')
+export function cover(task: TaskRow) {
+  return (task.meta as Meta | undefined)?.cover
 }
 export function draftStatus(drafts: Draft[], id: string, version: number) {
   return drafts.find((d) => d.id === id && d.version === version)?.status ?? 'replaced'
@@ -194,5 +187,11 @@ export async function createWorkspace(framework: string) {
       },
     ],
   })
-  return { todo, board, agent }
+  const createTask = (data: Fields, stage: string) =>
+    todo.tasks.create({
+      ...data,
+      status: stage === 'done' ? 'completed' : 'active',
+      meta: { stage: stage === 'done' ? 'todo' : stage },
+    })
+  return { todo, board, agent, createTask }
 }
