@@ -83,7 +83,10 @@ interface Children {
 }
 export interface TodoSource extends Source, Children {
   getTasks(): readonly TaskRow[]
-  tasks: Operations & { create(fields: Fields): Write; toggle(id: string): Write }
+  tasks: Operations & {
+    create(fields: Fields & { status?: 'active' | 'completed' }): Write
+    toggle(id: string): Write
+  }
 }
 export interface BoardSource extends Source {
   getColumns(): { id: string; title: string; cards: TaskRow[] }[]
@@ -123,7 +126,8 @@ export function taskSource({ todo, board, createTask }: TaskOptions) {
   }
   function create(fields: Fields, columnId: string) {
     if (createTask) return createTask(fields, columnId)
-    if (todo) return todo.tasks.create(fields)
+    if (todo)
+      return todo.tasks.create({ ...fields, status: columnId === 'completed' ? 'completed' : 'active' })
     if (native) return native.cards.create({ ...fields, columnId })
     throw Error('Provide createTask for projected boards')
   }

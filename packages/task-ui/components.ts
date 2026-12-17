@@ -19,7 +19,13 @@ import {
   type TodoSource,
 } from './index.js'
 
-type DetailSlot = (context: { task?: TaskRow; close: () => void }) => unknown
+type DetailSlot = (context: {
+  task?: TaskRow
+  fields: Fields
+  setFields: (patch: Partial<Fields>) => void
+  save: () => Promise<void>
+  close: () => void
+}) => unknown
 export interface TaskProps extends TaskOptions {
   taskId?: string
   columnId?: string
@@ -72,7 +78,7 @@ type Layer = ReturnType<typeof layer>
 type Mode =
   'KanbanBoard' | 'TodoList' | 'TaskDetailPopover' | 'TaskDetailPanel' | 'SubtaskList' | 'Checklist'
 function init(p: TaskProps) {
-  return { root: p.taskId, stack: [] as Layer[], over: '', error: '' }
+  return { closed: false, root: p.taskId, stack: [] as Layer[], over: '', error: '' }
 }
 type State = ReturnType<typeof init>
 type KeyEvent = KeyboardEvent & { currentTarget: HTMLInputElement; nativeEvent?: KeyboardEvent }
@@ -80,10 +86,12 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
   const model = taskSource(p)
   const standalone = mode !== 'KanbanBoard' && mode !== 'TodoList'
   if (standalone && (!s.stack.length || p.taskId !== s.root)) {
+    s.closed = false
     s.root = p.taskId
     s.stack = [layer(p.taskId ? model.byId.get(p.taskId) : undefined, p.anchor, p.columnId)]
     s.stack[0].id = p.taskId
   }
+  if (s.closed) return null
   async function run(fn: () => Promise<unknown>) {
     s.error = ''
     try {
@@ -105,8 +113,11 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
     const item = s.stack[i]
     if (!item) return
     s.error = ''
-    if (i === 0 && standalone) p.onClose?.()
-    else s.stack.splice(i)
+    if (i === 0 && standalone) {
+      if (mode === 'TaskDetailPopover') s.closed = true
+      else s.stack[0] = layer(p.taskId ? model.byId.get(p.taskId) : undefined, p.anchor, p.columnId)
+      p.onClose?.()
+    } else s.stack.splice(i)
     refresh()
     queueMicrotask(() => item.anchor?.isConnected && item.anchor.focus({ preventScroll: true }))
   }
@@ -218,6 +229,7 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
       h(
         'form',
         {
+          key: 'new-' + kind,
           className: 'hk-line hk-new',
           'data-part': check ? 'checklist-input' : 'subtask-input',
           onSubmit: add,
@@ -257,7 +269,7 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
     const value = { title: '', ...task, ...l.dirty }
     const stage = l.columnId ?? (task ? model.stageOf(task) : model.stages()[0]?.id)
     const options = model.stages(task)
-    const slot = { task, close: () => close(i) }
+
     const save = async () => {
       if (!value.title.trim() || l.busy) return
       l.busy = true
@@ -269,11 +281,13 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
         close(i)
       })
       l.busy = false
+      refresh()
     }
     const set = (patch: Partial<Fields>) => {
       Object.assign(l.dirty, patch)
       refresh()
     }
+    const slot = { task, close: () => close(i), save, setFields: set, fields: value }
     const sidebar = h(
       'aside',
       { 'data-part': 'detail-sidebar' },
