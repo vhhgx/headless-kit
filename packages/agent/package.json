@@ -59,7 +59,19 @@
       "types": "./dist/agent/zephyr.d.ts",
       "import": "./dist/agent/zephyr.js"
     },
-    "./style.css": "./style.css"
+    "./style.css": "./style.css",
+    "./ui": {
+      "types": "./dist/agent/ui.d.ts",
+      "import": "./dist/agent/ui.js"
+    },
+    "./vue/components": {
+      "types": "./dist/agent/vue-components.d.ts",
+      "import": "./dist/agent/vue-components.js"
+    },
+    "./react/components": {
+      "types": "./dist/agent/react-components.d.ts",
+      "import": "./dist/agent/react-components.js"
+    }
   },
   "peerDependencies": {
     "vue": "^3.3.0",
