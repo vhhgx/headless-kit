@@ -2,7 +2,11 @@ import { cp, rm, readFile, mkdir } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 await rm('.build', { recursive: true, force: true })
 execFileSync('tsc', ['-p', 'tsconfig.build.json'], { stdio: 'inherit' })
-const units = { todo: ['task-core'], kanban: ['task-core'], agent: ['window-core'] }
+const units = {
+  todo: ['task-core', 'task-ui'],
+  kanban: ['task-core', 'task-ui'],
+  agent: ['window-core'],
+}
 for (const [pkg, deps] of Object.entries(units)) {
   const dir = 'packages/' + pkg
   const dest = dir + '/dist'

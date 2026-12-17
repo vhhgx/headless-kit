@@ -39,7 +39,11 @@
       "types": "./dist/todo/orbit.d.ts",
       "import": "./dist/todo/orbit.js"
     },
-    "./style.css": "./style.css"
+    "./style.css": "./style.css",
+    "./ui": {
+      "types": "./dist/task-ui/index.d.ts",
+      "import": "./dist/task-ui/index.js"
+    }
   },
   "peerDependencies": {
     "vue": "^3.3.0",
