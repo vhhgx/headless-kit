@@ -53,3 +53,77 @@
     background: var(--hk-track, #f4f5f8);
   }
 }
+@layer headless-kit {
+  .hk-todo [data-part='todo-row'] {
+    --hk-indent: min(30%, calc(var(--hk-depth) * var(--hk-todo-indent, 30px)));
+    padding: 12px 16px;
+    padding-inline-start: calc(12px + var(--hk-indent));
+    gap: 10px;
+  }
+  .hk-todo [data-part='todo-row'][data-depth='0'] .hk-title {
+    font-weight: 550;
+  }
+  .hk-todo [data-part='todo-row']:not([data-depth='0']) {
+    padding-block: 6px;
+    background: color-mix(in srgb, var(--hk-track, #f4f5f8) 50%, transparent);
+    border-top-color: transparent;
+  }
+  .hk-todo [data-part='todo-row']:hover {
+    background: color-mix(in srgb, var(--hk-accent, #644bea) 5%, transparent);
+  }
+  .hk-todo :is([data-part='disclosure'], [data-part='branch'], [data-part='edit-task']) {
+    display: grid;
+    place-items: center;
+    flex: 0 0 26px;
+    height: 28px;
+    color: var(--hk-muted, #717589);
+    border-radius: 6px;
+  }
+  .hk-todo :is([data-part='disclosure'], [data-part='edit-task']):hover {
+    color: var(--hk-accent, #644bea);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .hk-todo [data-part='disclosure'][aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+  .hk-todo [data-part='todo-row']:not([data-depth='0']) [data-part='branch']::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-inline-start: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    border-end-start-radius: 4px;
+    transform: translateY(-3px);
+    opacity: 0.5;
+  }
+  .hk-todo [data-part='subtask-progress'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--hk-muted, #686d82);
+  }
+  .hk-todo [data-part='subtask-progress'] svg {
+    width: 15px;
+  }
+  .hk-todo [data-part='todo-row'] .hk-title {
+    min-height: 28px;
+    justify-content: start;
+  }
+  @media (max-width: 620px) {
+    .hk-todo [data-part='todo-row'] {
+      gap: 6px;
+      padding-inline-end: 8px;
+      padding-inline-start: calc(5px + var(--hk-indent));
+      --hk-todo-indent: 18px;
+    }
+    .hk-todo [data-part='todo-row'] .date,
+    .hk-todo [data-part='subtask-progress'] svg {
+      display: none;
+    }
+    .hk-todo [data-part='todo-row'] [data-part='disclosure'] {
+      height: 34px;
+    }
+  }
+}

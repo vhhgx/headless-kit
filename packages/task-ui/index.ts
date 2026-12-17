@@ -1,4 +1,4 @@
-import type { Task, Priority, ChecklistItem } from '../task-core/index.js'
+import { DEFAULT_MAX_DEPTH, type Task, type Priority, type ChecklistItem } from '../task-core/index.js'
 
 export type Placement = 'auto' | 'left' | 'right' | 'center'
 export interface Anchor {
@@ -72,7 +72,11 @@ interface Source {
   subscribe(listener: () => void): () => void
 }
 interface Children {
-  subtasks: { create(id: string, fields: Fields): Write; getChildren(id: string): TaskRow[] }
+  subtasks: {
+    readonly maxDepth?: number
+    create(id: string, fields: Fields): Write
+    getChildren(id: string): TaskRow[]
+  }
   checklist: {
     list(id: string): ChecklistItem[]
     add(id: string, title: string): Write
@@ -117,7 +121,32 @@ export function taskSource({ todo, board, createTask }: TaskOptions) {
     t.archivedAt === undefined && (!t.status || ['active', 'completed'].includes(t.status))
   const byId = new Map(tasks.filter(visible).map((t) => [t.id, t]))
   const stage = new Map(columns?.flatMap((c) => c.cards.map((t) => [t.id, c.id] as const)))
-  const rows = [...byId.values()].filter((t) => !t.parentId).sort((a, b) => a.position - b.position)
+  // Index once per snapshot render. Keep root tasks separate for board counts.
+  const groups = new Map<string | undefined, TaskRow[]>()
+  for (const t of byId.values()) {
+    const group = groups.get(t.parentId) ?? []
+    group.push(t)
+    groups.set(t.parentId, group)
+  }
+  for (const group of groups.values()) group.sort((a, b) => a.position - b.position)
+  const rows = groups.get(undefined) ?? []
+  const maxDepth = owner?.subtasks.maxDepth ?? DEFAULT_MAX_DEPTH
+  // Actual ancestry is independent of how many detail windows are open.
+  function parentsOf(task: TaskRow) {
+    const result: TaskRow[] = []
+    let parent = task.parentId
+    while (parent !== undefined && result.length < byId.size) {
+      const row = byId.get(parent)
+      if (!row) break
+      result.push(row)
+      parent = row.parentId
+    }
+    return result.reverse()
+  }
+  function canAddChild(task: TaskRow) {
+    const path = parentsOf(task)
+    return path.length < maxDepth && (path[0] ?? task).parentId === undefined
+  }
   function move(id: string, toColumnId: string, beforeCardId?: string) {
     if (board && !(todo && byId.get(id)?.parentId))
       return board.cards.move(id, { toColumnId, beforeCardId })
@@ -140,7 +169,10 @@ export function taskSource({ todo, board, createTask }: TaskOptions) {
     byId,
     create,
     move,
-    children: (id: string) => owner?.subtasks.getChildren(id).filter(visible) ?? [],
+    maxDepth,
+    canAddChild,
+    parentsOf,
+    children: (id: string) => groups.get(id) ?? [],
     stageOf: (t: TaskRow) => stage.get(t.id) ?? t.columnId ?? t.status ?? 'active',
     stages: (t?: TaskRow) => (t?.parentId ? (todo ? todoStages : []) : (columns ?? todoStages)),
   }

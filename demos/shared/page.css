@@ -715,10 +715,7 @@ pre {
   .cover {
     max-height: 140px;
   }
-  .hk-row {
-    padding: 12px;
-    gap: 8px;
-  }
+
   [data-view='chat'] .hk-agent[data-mode='embedded'] {
     padding: 14px 16px;
     height: calc(100dvh - 184px);

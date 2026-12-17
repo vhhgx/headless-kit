@@ -84,7 +84,14 @@ type Mode =
   | 'SubtaskInput'
   | 'Checklist'
 function init(p: TaskProps) {
-  return { closed: false, root: p.taskId, stack: [] as Layer[], over: '', error: '' }
+  return {
+    closed: false,
+    collapsed: new Set<string>(),
+    root: p.taskId,
+    stack: [] as Layer[],
+    over: '',
+    error: '',
+  }
 }
 type State = ReturnType<typeof init>
 type KeyEvent = KeyboardEvent & { currentTarget: HTMLInputElement; nativeEvent?: KeyboardEvent }
@@ -153,39 +160,46 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
       input.focus()
       refresh()
     }
-    const inputRow = h(
-      'form',
-      {
-        key: 'new-' + kind,
-        className: 'hk-line hk-new',
-        'data-part': check ? 'checklist-input' : 'subtask-input',
-        onSubmit: add,
-      },
-      icon(h, 'plus'),
-      h('input', {
-        type: 'text',
-        placeholder: '添加' + name + '，按回车继续',
-        'aria-label': '输入' + name,
-        value: l[kind],
-        onInput: (e: FieldEvent) => {
-          l[kind] = e.currentTarget.value
-          refresh()
-        },
-        onKeyDown: (e: KeyEvent) => {
-          if ((e.nativeEvent ?? e).isComposing) return
-          if (e.key === 'Escape' && l[kind]) {
-            e.preventDefault()
-            l[kind] = ''
-            refresh()
-          }
-        },
-      }),
-      h(
-        'button',
-        { type: 'submit', 'aria-label': '添加' + name, disabled: !l[kind].trim() || l.busy },
-        icon(h, 'check'),
-      ),
-    )
+    const inputRow =
+      !check && !model.canAddChild(t)
+        ? h(
+            'p',
+            { 'data-part': 'depth-limit' },
+            '任务最多 ' + (model.maxDepth + 1) + ' 级，可继续添加检查项',
+          )
+        : h(
+            'form',
+            {
+              key: 'new-' + kind,
+              className: 'hk-line hk-new',
+              'data-part': check ? 'checklist-input' : 'subtask-input',
+              onSubmit: add,
+            },
+            icon(h, 'plus'),
+            h('input', {
+              type: 'text',
+              placeholder: '添加' + name + '，按回车继续',
+              'aria-label': '输入' + name,
+              value: l[kind],
+              onInput: (e: FieldEvent) => {
+                l[kind] = e.currentTarget.value
+                refresh()
+              },
+              onKeyDown: (e: KeyEvent) => {
+                if ((e.nativeEvent ?? e).isComposing) return
+                if (e.key === 'Escape' && l[kind]) {
+                  e.preventDefault()
+                  l[kind] = ''
+                  refresh()
+                }
+              },
+            }),
+            h(
+              'button',
+              { type: 'submit', 'aria-label': '添加' + name, disabled: !l[kind].trim() || l.busy },
+              icon(h, 'check'),
+            ),
+          )
     if (mode === 'SubtaskInput' && t.id === p.taskId) return inputRow
     return h(
       'section',
@@ -274,6 +288,8 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
     if (l.id && !task) return null
     if (i === 0 && task && (mode === 'Checklist' || mode === 'SubtaskList' || mode === 'SubtaskInput'))
       return h('div', { className: 'hk-inline' }, lines(l, task, mode === 'Checklist'), message())
+    const parents = task ? model.parentsOf(task) : []
+    const context = parents.length ? parents.map((t) => t.title).join(' / ') : (p.projectName ?? '任务')
     const inline = i === 0 && mode === 'TaskDetailPanel'
     const value = { title: '', ...task, ...l.dirty }
     const stage = l.columnId ?? (task ? model.stageOf(task) : model.stages()[0]?.id)
@@ -413,9 +429,13 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
         'header',
         { 'data-part': 'detail-header' },
         icon(h, 'list'),
-        h('span', null, p.projectName ?? '任务'),
+        h('span', { title: context, 'data-part': 'task-path' }, context),
         icon(h, 'next'),
-        h('strong', null, task?.parentId ? '子任务' : task ? '任务详情' : '新建任务'),
+        h(
+          'strong',
+          null,
+          task?.parentId ? '第 ' + (parents.length + 1) + ' 级任务' : task ? '任务详情' : '新建任务',
+        ),
         !inline &&
           layout.mode !== 'sheet' &&
           button(h, l.expanded ? '还原' : '展开', l.expanded ? 'shrink' : 'expand', () => {
@@ -492,7 +512,7 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
     mode === 'KanbanBoard'
       ? boardView(h, p, model, s, open, run, refresh)
       : mode === 'TodoList'
-        ? listView(h, model, open, run)
+        ? listView(h, model, open, run, s.collapsed, refresh)
         : null
   return h(
     'div',
@@ -516,14 +536,41 @@ function stageSelect(
 }
 type Open = (anchor: HTMLElement, task?: TaskRow, columnId?: string) => void
 type Run = (fn: () => Promise<unknown>) => Promise<void>
-function listView(h: ElementFactory, m: TaskSource, open: Open, run: Run) {
-  return h(
-    'ul',
-    { className: 'hk-todo' },
-    m.rows.map((t) =>
+function listView(
+  h: ElementFactory,
+  m: TaskSource,
+  open: Open,
+  run: Run,
+  collapsed: Set<string>,
+  refresh: Redraw,
+) {
+  const rows: unknown[] = []
+  function append(t: TaskRow, depth: number) {
+    const children = m.children(t.id)
+    const expanded = !collapsed.has(t.id)
+    const done = children.filter((child) => child.status === 'completed').length
+    function toggle() {
+      if (expanded) collapsed.add(t.id)
+      else collapsed.delete(t.id)
+      refresh()
+    }
+    rows.push(
       h(
         'li',
-        { key: t.id, className: 'hk-row', 'data-completed': t.status === 'completed' },
+        {
+          key: t.id,
+          className: 'hk-row',
+          'data-part': 'todo-row',
+          'data-depth': depth,
+          'data-completed': t.status === 'completed',
+          style: { '--hk-depth': depth },
+        },
+        children.length
+          ? button(h, (expanded ? '收起' : '展开') + '子任务 ' + t.title, 'next', toggle, {
+              'data-part': 'disclosure',
+              'aria-expanded': String(expanded),
+            })
+          : h('span', { 'data-part': 'branch', 'aria-hidden': true }),
         h('input', {
           type: 'checkbox',
           checked: t.status === 'completed',
@@ -539,11 +586,32 @@ function listView(h: ElementFactory, m: TaskSource, open: Open, run: Run) {
           },
           t.title,
         ),
-        t.dueAt && h('span', { className: 'date' }, dateInput(t.dueAt).slice(5)),
-        m.columns && stageSelect(h, m.columns, m.stageOf(t), (id) => run(() => m.move(t.id, id))),
-        button(h, '编辑' + t.title, 'next', (e) => open(e.currentTarget as HTMLElement, t)),
+        children.length > 0 &&
+          h(
+            'span',
+            {
+              'data-part': 'subtask-progress',
+              title: '已完成 ' + done + ' / ' + children.length + ' 个直接子任务',
+            },
+            icon(h, 'list'),
+            done + '/' + children.length,
+          ),
+        t.dueAt !== undefined && h('span', { className: 'date' }, dateInput(t.dueAt).slice(5)),
+        !depth &&
+          m.columns &&
+          stageSelect(h, m.columns, m.stageOf(t), (id) => run(() => m.move(t.id, id))),
+        button(h, '编辑' + t.title, 'next', (e) => open(e.currentTarget as HTMLElement, t), {
+          'data-part': 'edit-task',
+        }),
       ),
-    ),
+    )
+    if (expanded) for (const child of children) append(child, depth + 1)
+  }
+  for (const task of m.rows) append(task, 0)
+  return h(
+    'ul',
+    { className: 'hk-todo' },
+    rows,
     h(
       'li',
       { className: 'hk-row' },
