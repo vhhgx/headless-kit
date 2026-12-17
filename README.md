@@ -1,6 +1,6 @@
 # Headless Kit
 
-三个独立的 TypeScript 无头库。界面、业务权限和第三方服务由使用它的应用决定。根入口不加载前端框架，不需要另外安装内部共享包。
+三个独立的 TypeScript 无头库，附可选的 Vue 和 React 默认组件。业务权限和第三方服务由使用它的应用决定。根入口不加载前端框架，不需要另外安装内部共享包。
 
 | 包                                        | 主要接口                          | 典型场景                                       |
 | ----------------------------------------- | --------------------------------- | ---------------------------------------------- |
@@ -15,6 +15,18 @@
 - [Vue 3 项目](demos/vue) 和 [React 19 项目](demos/react) 使用同一套 [业务逻辑](demos/shared/workspace.ts)。
 - [示例接入指南](demos/README.md) 包含独立项目安装、框架订阅和默认样式。按需导入 `@vhhg/todo/style.css`、`@vhhg/kanban/style.css` 或 `@vhhg/agent/style.css` 后给模板加类名，使用 `--hk-accent` 和 `--hk-radius` 等 CSS 变量换肤。
 - `pnpm demos:test` 测试两个生产构建。运行 `pnpm verify` 可一起验证库和示例。
+
+## 选择接入层
+
+| 入口（以 Kanban 为例）                                           | 适用场景                                   |
+| ---------------------------------------------------------------- | ------------------------------------------ |
+| `@vhhg/kanban`                                                   | 只用业务模型和命令                         |
+| `@vhhg/kanban/ui`                                                | 使用框架无关的任务数据适配与浮窗定位函数   |
+| `@vhhg/kanban/vue` 或 `@vhhg/kanban/react`                       | 订阅快照，自行编写模板                     |
+| `@vhhg/kanban/vue/components` 或 `@vhhg/kanban/react/components` | 使用自带布局和交互的组件，局部内容可以替换 |
+| `@vhhg/kanban/style.css`                                         | 在应用入口显式导入组件样式                 |
+
+三个包使用相同的入口约定。默认组件通过 Vue 或 React 原生渲染，项目只需安装自己使用的框架。Todo 和 Kanban 各自包含共享的任务详情实现，单独安装任一包也能使用。可参考 [默认组件和插槽](demos/README.md#使用默认组件)。
 
 ## 从本地安装
 

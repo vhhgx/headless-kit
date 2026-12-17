@@ -82,6 +82,10 @@ board.dispose()
 
 在 transport 中实现 `subscribe(receive)` 并返回取消函数。将服务端广播的完整快照交给 receive，实例会按版本号忽略旧快照，在未完成的写入结束后再应用推送。销毁实例时调用 `board.dispose()`。后端需要为每次提交分配单调递增的 revision。
 
+## 默认组件
+
+KanbanBoard 接受 createKanban 创建的 board。也可单独导入 TaskDetailPopover、TaskDetailPanel、SubtaskList、SubtaskInput 和 Checklist。使用 createBoardView 投影 Todo 时，同时传 todo 与 createTask 来编辑任务并映射新卡片所在列。 从 `@vhhg/kanban/vue/components` 或 `@vhhg/kanban/react/components` 引入 KanbanBoard，同时加载下面的样式。只用无头逻辑时可省略组件和 CSS。
+
 ## 可选样式
 
 在应用入口显式引入 `import '@vhhg/kanban/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。

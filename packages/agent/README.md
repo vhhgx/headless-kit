@@ -143,6 +143,10 @@ GET 返回当前快照，SSE 连接初始和已提交的变更推送快照，生
 - `/websocket` 的 `createWebSocketTransport` 允许自定义启动、解码、停止和断线续接。事件带 sessionId 和 runId。启用 resume 时由服务端提供事件序号及重放能力。
 - `/windows` 的 `createWindowManager()` 管理窗口注册、焦点、调整大小、最小化、最大化和平铺。通过 `open({id,type:'agent',title,meta:{sessionId}})` 绑定会话，`getLayout({width,height})` 获取几何信息，`fit` 把溢出窗口收入最小化列表。关闭窗口与停止生成分别调用。
 
+## 默认组件
+
+AgentWindow 接受 agent 实例。mode 可设置 embedded、sidebar、floating 或 fullscreen。可分别导入 SessionSidebar、MessageList、Composer 和 MemoryPanel。 从 `@vhhg/agent/vue/components` 或 `@vhhg/agent/react/components` 引入 AgentWindow，同时加载下面的样式。只用无头逻辑时可省略组件和 CSS。
+
 ## 可选样式
 
 在应用入口显式引入 `import '@vhhg/agent/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。

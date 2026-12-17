@@ -40,8 +40,67 @@ pnpm add ../headless-kit/artifacts/vhhg-todo-0.1.0.tgz \
 ```ts
 import { createWorkspace } from './workspace'
 
-export const { todo, board, agent } = await createWorkspace('my-app')
+export const { todo, board, agent, createTask } = await createWorkspace('my-app')
 ```
+
+## 使用默认组件
+
+以下示例使用同一份 kit.ts，可按需选用其中的组件。独立的 `createKanban()` 实例只需传 board，独立的 `createTodo()` 实例只需传 todo。示例使用 `createBoardView()` 投影现有任务，额外传入 todo 和 createTask，分别提供详情编辑和新任务所属列的映射。纯外部投影如果没有任务写入接口，可用 onOpenTask 自行打开业务详情。
+
+```vue
+<script setup lang="ts">
+import { KanbanBoard } from '@vhhg/kanban/vue/components'
+import { TodoList } from '@vhhg/todo/vue/components'
+import { AgentWindow } from '@vhhg/agent/vue/components'
+import { board, todo, createTask, agent } from './kit'
+import '@vhhg/kanban/style.css'
+import '@vhhg/todo/style.css'
+import '@vhhg/agent/style.css'
+</script>
+
+<template>
+  <KanbanBoard :board="board" :todo="todo" :create-task="createTask">
+    <template #after-subtasks="{ task }">任务编号 {{ task?.id }}</template>
+  </KanbanBoard>
+  <TodoList :todo="todo" :board="board" :create-task="createTask" />
+  <AgentWindow :agent="agent" mode="floating" :resizable="true" />
+</template>
+```
+
+```tsx
+import { KanbanBoard } from '@vhhg/kanban/react/components'
+import { TodoList } from '@vhhg/todo/react/components'
+import { AgentWindow } from '@vhhg/agent/react/components'
+import { board, todo, createTask, agent } from './kit'
+import '@vhhg/kanban/style.css'
+import '@vhhg/todo/style.css'
+import '@vhhg/agent/style.css'
+
+export function Workspace() {
+  return (
+    <>
+      <KanbanBoard
+        board={board}
+        todo={todo}
+        createTask={createTask}
+        afterSubtasks={({ task }) => <small>任务编号 {task?.id}</small>}
+      />
+      <TodoList todo={todo} board={board} createTask={createTask} />
+      <AgentWindow agent={agent} mode="floating" resizable />
+    </>
+  )
+}
+```
+
+### 详情与行内编辑
+
+- 桌面点击卡片，默认在旁边展开两栏详情。可用 placement 选择 auto、left、right 或 center，空间不足时自动换边或居中。点展开可放大。视口宽度不超过 620px 时显示底部抽屉。
+- 点击子任务右侧箭头逐层进入。Esc 或点击浮窗外部关闭当前层。主标题、描述和右侧属性在保存时写入，直接关闭会放弃这些修改。子任务和检查项的操作即时写入。输入行按回车继续添加，标题行按回车或失焦保存改名，Esc 取消改名。
+- Todo 和 Kanban 均导出 TaskDetailPopover、TaskDetailPanel、SubtaskList、SubtaskInput 和 Checklist。传入对应的 todo 或 board 和 taskId 即可单独使用。浮窗支持 anchor 元素和 onClose，省略 taskId 进入创建模式。原生看板默认让子任务跟随父卡所在列，独立勾选使用检查项。
+- 替换卡片局部内容用 cardCover、cardFooter，参数为 card 和 task。详情可替换 description、detailSidebar、detailFooter，或使用 afterSubtasks 追加内容。可读取 task 与 fields，调用 setFields、save、close。Vue 使用短横线命名的插槽，React 使用同名驼峰函数属性。
+- AgentWindow 支持 embedded、sidebar、floating 和 fullscreen。浮动模式可以拖动标题栏，resizable 支持桌面调整尺寸。单独使用 SessionSidebar、MessageList、Composer、MemoryPanel 时传入相同的 agent。示例通过 welcome 插槽自定义欢迎内容，message 和 preview 可以替换消息及动作预览。示例助手响应来自本地规则，记忆面板可保存和删除记录，模拟回复不会根据记忆推理。
+
+### 自定义 UI 时直接订阅状态
 
 Vue 的 setup 中调用组合式函数。脚本中用 `.value` 取值，模板中 ref 自动解包。
 
@@ -94,7 +153,7 @@ export function Summary() {
 
 ### 数据如何联动
 
-- **Todo** 持有父任务、子任务和完成状态。看板只展示顶层任务。任务详情分别见 [Editor.vue](vue/Editor.vue) 和 [Editor.tsx](react/Editor.tsx)。
+- **Todo** 持有父任务、子任务和完成状态。看板只展示顶层任务。两种框架直接使用包内的[任务组件](../packages/task-ui/components.ts)，项目只负责业务映射和扩展内容。
 - **Kanban** 使用 `createBoardView` 读取 Todo，`card.meta` 就是对应的任务。完成状态映射到 done，未完成任务使用 `task.meta.stage`。拖动时 `board.cards.move` 调用数据源的 move，通过 `todo.tasks.place` 一次提交排序、状态和阶段。只做独立看板时可以直接使用 [createKanban](../packages/kanban/README.md)。
 - **Agent** 使用本地规则模拟模型响应，消息、流式输出、附件解析和动作确认都由包处理。仅识别示例里的几种请求。要接入真实模型，可在初始化时将 provider 换成同源代理的 `baseURL` 和 `model`，通过 contexts 提供允许发送的任务信息。共享密钥保留在服务端。详见 [Agent 文档](../packages/agent/README.md)。
 
@@ -130,11 +189,25 @@ import '@vhhg/agent/style.css'
   --hk-radius: 8px;
   --hk-track: #f0f6f3;
   --hk-column-min: 16rem;
+  --hk-detail-width: 680px;
+  --hk-detail-sidebar-width: 210px;
+  --hk-detail-radius: 16px;
+  --hk-subtask-row-height: 40px;
+  --hk-subtask-underline: transparent;
+  --hk-subtask-underline-focus: #08795c;
 }
 
 /* 只改这一块看板 */
 .my-workspace .hk-kanban .hk-card {
   padding: 20px;
   box-shadow: none;
+}
+```
+
+悬浮窗使用原生 dialog，仍然继承应用容器的 CSS 变量。通过 data-part 可单独覆盖 detail-header、detail-main、detail-sidebar、detail-footer、subtask-row、subtask-input 和 checklist-input 等区域。例如只修改新建子任务一行的下划线。
+
+```css
+.my-workspace [data-part='subtask-input']:focus-within {
+  border-bottom-style: dashed;
 }
 ```

@@ -66,6 +66,10 @@ todo.stats()
 
 纯日期、查询和进度函数在 `/core`。框架绑定分别为 `/vue`、`/react` 的 `useTodo(todo)`。
 
+## 默认组件
+
+TodoList 接受 todo 实例。可分别使用 TaskDetailPopover、TaskDetailPanel、SubtaskList、SubtaskInput 或 Checklist，传入 todo 和 taskId。 从 `@vhhg/todo/vue/components` 或 `@vhhg/todo/react/components` 引入 TodoList，同时加载下面的样式。只用无头逻辑时可省略组件和 CSS。
+
 ## 可选样式
 
 在应用入口显式引入 `import '@vhhg/todo/style.css'`。以下 HTML 只展示类名和状态属性，数据和事件由应用绑定。React 使用 className。可在容器上设置 `--hk-accent`、`--hk-radius`、`--hk-surface` 等变量，或用普通 CSS 覆盖 `@layer headless-kit` 中的规则。
