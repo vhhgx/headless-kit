@@ -76,7 +76,13 @@ function layer(task?: TaskRow, anchor?: HTMLElement | null, columnId?: string) {
 }
 type Layer = ReturnType<typeof layer>
 type Mode =
-  'KanbanBoard' | 'TodoList' | 'TaskDetailPopover' | 'TaskDetailPanel' | 'SubtaskList' | 'Checklist'
+  | 'KanbanBoard'
+  | 'TodoList'
+  | 'TaskDetailPopover'
+  | 'TaskDetailPanel'
+  | 'SubtaskList'
+  | 'SubtaskInput'
+  | 'Checklist'
 function init(p: TaskProps) {
   return { closed: false, root: p.taskId, stack: [] as Layer[], over: '', error: '' }
 }
@@ -147,6 +153,40 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
       input.focus()
       refresh()
     }
+    const inputRow = h(
+      'form',
+      {
+        key: 'new-' + kind,
+        className: 'hk-line hk-new',
+        'data-part': check ? 'checklist-input' : 'subtask-input',
+        onSubmit: add,
+      },
+      icon(h, 'plus'),
+      h('input', {
+        type: 'text',
+        placeholder: '添加' + name + '，按回车继续',
+        'aria-label': '输入' + name,
+        value: l[kind],
+        onInput: (e: FieldEvent) => {
+          l[kind] = e.currentTarget.value
+          refresh()
+        },
+        onKeyDown: (e: KeyEvent) => {
+          if ((e.nativeEvent ?? e).isComposing) return
+          if (e.key === 'Escape' && l[kind]) {
+            e.preventDefault()
+            l[kind] = ''
+            refresh()
+          }
+        },
+      }),
+      h(
+        'button',
+        { type: 'submit', 'aria-label': '添加' + name, disabled: !l[kind].trim() || l.busy },
+        icon(h, 'check'),
+      ),
+    )
+    if (mode === 'SubtaskInput' && t.id === p.taskId) return inputRow
     return h(
       'section',
       { 'data-part': check ? 'checklist' : 'subtasks', className: 'hk-lines' },
@@ -226,44 +266,13 @@ function render(mode: Mode, h: ElementFactory, p: TaskProps, s: State, refresh: 
             ),
         )
       }),
-      h(
-        'form',
-        {
-          key: 'new-' + kind,
-          className: 'hk-line hk-new',
-          'data-part': check ? 'checklist-input' : 'subtask-input',
-          onSubmit: add,
-        },
-        icon(h, 'plus'),
-        h('input', {
-          type: 'text',
-          placeholder: '添加' + name + '，按回车继续',
-          'aria-label': '输入' + name,
-          value: l[kind],
-          onInput: (e: FieldEvent) => {
-            l[kind] = e.currentTarget.value
-            refresh()
-          },
-          onKeyDown: (e: KeyEvent) => {
-            if (e.key === 'Escape' && l[kind]) {
-              e.preventDefault()
-              l[kind] = ''
-              refresh()
-            }
-          },
-        }),
-        h(
-          'button',
-          { type: 'submit', 'aria-label': '添加' + name, disabled: !l[kind].trim() || l.busy },
-          icon(h, 'check'),
-        ),
-      ),
+      inputRow,
     )
   }
   function detail(l: Layer, i: number) {
     const task = l.id ? model.byId.get(l.id) : undefined
     if (l.id && !task) return null
-    if (i === 0 && task && (mode === 'Checklist' || mode === 'SubtaskList'))
+    if (i === 0 && task && (mode === 'Checklist' || mode === 'SubtaskList' || mode === 'SubtaskInput'))
       return h('div', { className: 'hk-inline' }, lines(l, task, mode === 'Checklist'), message())
     const inline = i === 0 && mode === 'TaskDetailPanel'
     const value = { title: '', ...task, ...l.dirty }
