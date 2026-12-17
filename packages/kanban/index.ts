@@ -16,6 +16,8 @@ import {
   find,
   hierarchy,
   checklistApi,
+  checkTaskPlacement,
+  subtaskDepthLimit,
   place,
   nextPosition,
   tags,
@@ -68,6 +70,7 @@ export interface BoardChange {
 }
 export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>) {
   type State = BoardState<M, C>
+  const maxDepth = subtaskDepthLimit(opts.subtaskPolicy?.maxDepth)
   const id = opts.id ?? uuid,
     now = opts.now ?? Date.now
   const column = (c: ColumnInput, i: number) => ({
@@ -189,6 +192,7 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
   function add(s: State, input: TaskInput<M> & { columnId?: string }) {
     const parent = input.parentId ? find(s.cards, input.parentId) : undefined
     check(!parent || active(parent), 'archived_parent')
+    checkTaskPlacement(s.cards, input.parentId, maxDepth)
     const columnId = input.columnId ?? parent?.columnId
     check(columnId, 'missing_column')
     const card = { ...makeTask(input, now(), input.id ?? id(), nextPosition(s.cards)), columnId }
@@ -279,6 +283,7 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
         const c = find(s.cards, key)
         check(active(c), 'archived')
         if (parentId) check(find(s.cards, parentId).columnId === c.columnId, 'different_column')
+        if (parentId !== c.parentId) checkTaskPlacement(s.cards, parentId, maxDepth, c.id)
         c.parentId = parentId
         c.updatedAt = now()
       }),
@@ -351,6 +356,7 @@ export function createKanban<M = unknown, C = unknown>(opts: BoardOptions<M, C>)
     redo: () => restoreHistory(future, 'redo'),
     history: () => [...history],
     subtasks: {
+      maxDepth,
       ...cards,
       ...hierarchy(() => read().cards.filter(active), done),
       create: (parentId: string, input: TaskInput<M>) =>

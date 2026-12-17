@@ -32,7 +32,9 @@ export interface Environment {
   now?: () => number
   id?: () => string
 }
+export const DEFAULT_MAX_DEPTH = 2
 export interface SubtaskPolicy {
+  /** Number of edges below a root task. A root is at depth 0. */
   maxDepth?: number
   completeChildrenWithParent?: boolean
   completeParentWhenAllDone?: boolean
@@ -83,6 +85,38 @@ export function ancestors<T extends Node>(items: readonly T[], id: string) {
     result.push(node)
   }
   return result
+}
+export function subtaskDepthLimit(value = DEFAULT_MAX_DEPTH) {
+  check(Number.isSafeInteger(value) && value >= 0, 'invalid_max_depth')
+  return value
+}
+
+// Apply the default to new edges only. Older snapshots may contain deeper branches.
+export function checkTaskPlacement(
+  items: readonly Node[],
+  parentId: string | undefined,
+  maxDepth: number,
+  movingId?: string,
+) {
+  if (parentId === undefined) return
+  const path = ancestors(items, parentId)
+  if (movingId !== undefined)
+    check(parentId !== movingId && !path.some((t) => t.id === movingId), 'cycle')
+  let depth = path.length + 1
+  check(depth <= maxDepth, 'max_depth')
+  if (movingId === undefined) return
+  const groups = new Map<string, string[]>()
+  for (const item of items) {
+    if (item.parentId === undefined) continue
+    const group = groups.get(item.parentId) ?? []
+    group.push(item.id)
+    groups.set(item.parentId, group)
+  }
+  let level = groups.get(movingId) ?? []
+  while (level.length) {
+    check(++depth <= maxDepth, 'max_depth')
+    level = level.flatMap((id) => groups.get(id) ?? [])
+  }
 }
 export function validateTasks(tasks: Task[], items: ChecklistItem[], maxDepth = 64) {
   unique(tasks)

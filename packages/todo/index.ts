@@ -2,6 +2,8 @@ import { check, createStore, events, title, uuid } from '../shared/store.js'
 import type { StorageAdapter } from './storage.js'
 import {
   checklistApi,
+  checkTaskPlacement,
+  subtaskDepthLimit,
   find,
   hierarchy,
   tags,
@@ -55,6 +57,7 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
   const now = opts.now ?? Date.now,
     id = opts.id ?? uuid,
     policy = opts.subtaskPolicy ?? {}
+  const maxDepth = subtaskDepthLimit(policy.maxDepth)
   const time = now()
   const initial = opts.initialState
   const inboxId = initial?.inboxId ?? initial?.lists?.[0]?.id ?? 'inbox'
@@ -166,6 +169,7 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
   }
   function add(s: State, input: CreateTask<M>) {
     const parent = input.parentId ? find(s.tasks, input.parentId) : null
+    checkTaskPlacement(s.tasks, input.parentId, maxDepth)
     const status = input.status ?? 'active'
     const t: Item = {
       ...makeTask(input, now(), input.id ?? id(), nextPosition(s.tasks)),
@@ -226,6 +230,7 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
   }
   function moveTree(s: State, t: Item, listId: string, parentId?: string) {
     find(s.lists, listId)
+    if (parentId !== t.parentId) checkTaskPlacement(s.tasks, parentId, maxDepth, t.id)
     const branch = [t, ...tree(s).getDescendants(t.id)]
     t.parentId = parentId
     for (const item of branch) {
@@ -382,6 +387,7 @@ export function createTodo<M = unknown, C = unknown>(opts: TodoOptions<M, C> = {
         Object.assign(s, future.at(-1))
       }, 'redo'),
     subtasks: {
+      maxDepth,
       ...tasks,
       ...hierarchy(() => read().tasks, isCompleted),
       create: (parentId: string, input: CreateTask<M>) => tasks.create({ ...input, parentId }),
