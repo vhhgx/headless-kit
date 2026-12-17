@@ -43,3 +43,50 @@
     border-color: var(--hk-accent, #644bea);
   }
 }
+@layer headless-kit {
+  .hk-kanban .hk-heading button {
+    margin-left: auto;
+  }
+  .hk-kanban .hk-heading b {
+    font-size: 0.85em;
+    color: var(--hk-muted, #70778b);
+  }
+  .hk-kanban button.hk-card {
+    display: block;
+    width: 100%;
+    cursor: grab;
+    text-align: left;
+    background: var(--hk-surface, white);
+    border: 1px solid var(--hk-border, #e4e5ed);
+    padding: 16px;
+  }
+  .hk-kanban .hk-card .card-head,
+  .hk-kanban .details,
+  .hk-kanban .details span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hk-kanban .hk-card .card-head {
+    margin-bottom: 8px;
+  }
+  .hk-kanban .card-head svg,
+  .hk-kanban .details b {
+    margin-left: auto;
+  }
+  .hk-kanban .details {
+    margin-top: 12px;
+  }
+  .hk-kanban .details,
+  .hk-kanban .card-head,
+  .hk-kanban .add {
+    color: var(--hk-muted, #70778b);
+    font-size: 13px;
+  }
+  .hk-kanban .tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--hk-track, #f4f5f8);
+  }
+}

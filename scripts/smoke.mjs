@@ -60,7 +60,7 @@ try {
     )
       throw Error('missing package styles')
     const imports = Object.keys(pkg.exports)
-      .filter((k) => !['./react', './vue', './style.css'].includes(k))
+      .filter((k) => !k.endsWith('/components') && !['./react', './vue', './style.css'].includes(k))
       .map((k) => "import '" + pkg.name + k.slice(1) + "'")
       .join('\n')
     writeFileSync(join(cwd, 'index.ts'), imports + '\n' + code)

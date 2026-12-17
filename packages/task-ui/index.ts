@@ -116,7 +116,8 @@ export function taskSource({ todo, board, createTask }: TaskOptions) {
   const stage = new Map(columns?.flatMap((c) => c.cards.map((t) => [t.id, c.id] as const)))
   const rows = [...byId.values()].filter((t) => !t.parentId).sort((a, b) => a.position - b.position)
   function move(id: string, toColumnId: string, beforeCardId?: string) {
-    if (board) return board.cards.move(id, { toColumnId, beforeCardId })
+    if (board && !(todo && byId.get(id)?.parentId))
+      return board.cards.move(id, { toColumnId, beforeCardId })
     if (todo && byId.get(id)?.status !== toColumnId) return todo.tasks.toggle(id)
     return Promise.resolve()
   }

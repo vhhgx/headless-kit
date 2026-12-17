@@ -6,8 +6,7 @@
     "**/*.css"
   ],
   "files": [
-    "dist",
-    "style.css"
+    "dist"
   ],
   "types": "./dist/kanban/index.d.ts",
   "exports": {
@@ -31,10 +30,18 @@
       "types": "./dist/kanban/react.d.ts",
       "import": "./dist/kanban/react.js"
     },
-    "./style.css": "./style.css",
+    "./style.css": "./dist/style.css",
     "./ui": {
       "types": "./dist/task-ui/index.d.ts",
       "import": "./dist/task-ui/index.js"
+    },
+    "./vue/components": {
+      "types": "./dist/kanban/vue-components.d.ts",
+      "import": "./dist/kanban/vue-components.js"
+    },
+    "./react/components": {
+      "types": "./dist/kanban/react-components.d.ts",
+      "import": "./dist/kanban/react-components.js"
     }
   },
   "peerDependencies": {
