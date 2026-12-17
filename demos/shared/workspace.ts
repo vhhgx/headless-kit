@@ -15,7 +15,6 @@ export const stages = [
   { id: 'doing', title: '进行中' },
   { id: 'done', title: '已完成' },
 ]
-export const tags = ['设计', '开发', '产品', '运营', '测试']
 export const themes = ['鸢尾紫', '青松绿', '落日橙']
 export const prompts = ['总结当前项目进度', '有哪些任务正在进行？', '新建任务：整理用户反馈']
 export const stageOf = (t: Task) => (t.status === 'completed' ? 'done' : (t.meta?.stage ?? 'todo'))
@@ -23,22 +22,6 @@ export const roots = (tasks: readonly Task[]) => tasks.filter((t) => !t.parentId
 export function cover(task: TaskRow) {
   return (task.meta as Meta | undefined)?.cover
 }
-export function fields(
-  title: string,
-  stage: string,
-  tag: string,
-  date: string,
-  task?: Task,
-): CreateTask<Meta> {
-  return {
-    title: title.trim(),
-    tags: tag ? [tag] : [],
-    dueAt: date ? new Date(date + 'T12:00').getTime() : undefined,
-    status: stage === 'done' ? 'completed' : 'active',
-    meta: { ...task?.meta, stage: stage === 'done' ? (task?.meta?.stage ?? 'todo') : stage },
-  }
-}
-
 function samples() {
   const tasks: CreateTask<Meta>[] = []
   function seed(
@@ -53,7 +36,9 @@ function samples() {
     const date = new Date()
     date.setDate(date.getDate() + offset)
     tasks.push({
-      ...fields(title, stage, tag, ''),
+      title,
+      tags: [tag],
+      status: stage === 'done' ? 'completed' : 'active',
       id,
       dueAt: date.getTime(),
       meta: { owner, cover, stage: stage === 'done' ? 'todo' : stage },

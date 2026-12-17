@@ -67,8 +67,43 @@ pnpm add ../headless-kit/artifacts/vhhg-todo-0.1.0.tgz \\
       code:
         source +
         `
-export const { todo, board, agent } = await createWorkspace('${framework}')
+export const { todo, board, agent, createTask } = await createWorkspace('${framework}')
 `,
+    },
+    {
+      name: '默认组件',
+      hint: '以下组件复用 kit.ts 的实例。点击卡片打开详情。投影视图使用 todo 读写子任务，createTask 负责把列映射到业务状态。',
+      code: vue
+        ? `<script setup lang="ts">
+import { KanbanBoard } from '@vhhg/kanban/vue/components'
+import { TodoList } from '@vhhg/todo/vue/components'
+import { AgentWindow } from '@vhhg/agent/vue/components'
+import { board, todo, agent, createTask } from './kit'
+import '@vhhg/kanban/style.css'
+import '@vhhg/todo/style.css'
+import '@vhhg/agent/style.css'
+</script>
+
+<template>
+  <KanbanBoard :board="board" :todo="todo" :create-task="createTask" />
+  <TodoList :todo="todo" :board="board" :create-task="createTask" />
+  <AgentWindow :agent="agent" mode="floating" :resizable="true" />
+</template>`
+        : `import { KanbanBoard } from '@vhhg/kanban/react/components'
+import { TodoList } from '@vhhg/todo/react/components'
+import { AgentWindow } from '@vhhg/agent/react/components'
+import { board, todo, agent, createTask } from './kit'
+import '@vhhg/kanban/style.css'
+import '@vhhg/todo/style.css'
+import '@vhhg/agent/style.css'
+
+export function Workspace() {
+  return <>
+    <KanbanBoard board={board} todo={todo} createTask={createTask} />
+    <TodoList todo={todo} board={board} createTask={createTask} />
+    <AgentWindow agent={agent} mode="floating" resizable />
+  </>
+}`,
     },
     {
       name: vue ? 'Vue 绑定' : 'React 绑定',
@@ -101,6 +136,14 @@ import '@vhhg/agent/style.css'
 :root, .demo[data-theme] {
   --hk-accent: #08795c;
   --hk-radius: 8px;
+  --hk-detail-width: 680px;
+  --hk-detail-sidebar-width: 210px;
+  --hk-subtask-row-height: 40px;
+  --hk-subtask-underline-focus: #08795c;
+}
+
+[data-part="subtask-input"]:focus-within {
+  border-bottom-style: dashed;
 }`,
     },
   ]

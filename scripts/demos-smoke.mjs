@@ -157,6 +157,8 @@ try {
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     assert.equal(await card('测试任务').count(), 0)
     await button('接入代码').click()
+    await button('默认组件').click()
+    assert.ok((await locate('code').innerText()).includes('@vhhg/kanban/' + name + '/components'))
     await button(name === 'vue' ? 'Vue 绑定' : 'React 绑定').click()
     assert.ok((await locate('code').innerText()).includes('@vhhg/todo/' + name))
     await button('默认样式').click()
