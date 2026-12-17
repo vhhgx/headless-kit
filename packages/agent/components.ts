@@ -11,6 +11,7 @@ import { activeDraft, selectChat, windowPosition, type AgentProps } from './ui.j
 function init() {
   return {
     page: 'messages',
+    memoryText: '',
     drafts: new Map<string, { text: string; file?: File }>(),
     error: '',
     sending: false,
@@ -120,6 +121,31 @@ function render(part: Part, h: ElementFactory, p: AgentProps, s: State, refresh:
       'section',
       { 'data-part': 'memory' },
       h('strong', null, '长期记忆'),
+      h(
+        'form',
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault()
+            const text = s.memoryText.trim()
+            if (!text) return
+            void perform(async () => {
+              if ('list' in agent.memory) await agent.memory.remember({ content: text })
+              else await agent.memory.remember(text)
+              s.memoryText = ''
+            })
+          },
+        },
+        h('input', {
+          'aria-label': '记忆内容',
+          placeholder: '添加一条长期记忆',
+          value: s.memoryText,
+          onInput: (e: FieldEvent) => {
+            s.memoryText = e.currentTarget.value
+            refresh()
+          },
+        }),
+        h('button', { type: 'submit', disabled: !s.memoryText.trim() }, '保存记忆'),
+      ),
       !memories.length && h('p', null, '暂无已保存的记忆'),
       memories.map((m) =>
         h(

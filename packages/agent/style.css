@@ -216,3 +216,21 @@
     }
   }
 }
+@layer headless-kit {
+  .hk-agent [data-part='memory'] form {
+    display: flex;
+    gap: 10px;
+  }
+  .hk-agent [data-part='memory'] input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--hk-border, #e4e5ed);
+    font: inherit;
+    color: inherit;
+  }
+  .hk-agent [data-part='memory'] input:focus {
+    border-color: var(--hk-accent, #644bea);
+  }
+}

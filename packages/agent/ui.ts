@@ -11,7 +11,10 @@ export interface AgentSource extends ChatSource<unknown> {
     remove(id: string): Write
   }
   actions: { confirm(id: string, version: number): Write; cancel(id: string, version: number): Write }
-  memory: { forget(id: string): Write }
+  memory: { forget(id: string): Write } & (
+    | { list: () => unknown; remember: (input: { content: string }) => Write }
+    | { remember: (text: string) => Write }
+  )
 }
 export type WindowMode = 'embedded' | 'sidebar' | 'floating' | 'fullscreen'
 export interface AgentProps {

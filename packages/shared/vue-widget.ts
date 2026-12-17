@@ -41,6 +41,7 @@ export function vueWidget<P extends object, S>(widget: Widget<P, S>) {
       return () => {
         void revision.value
         const merged = { ...props } as Record<string, unknown>
+        if (merged.resizable === '') merged.resizable = true
         for (const [key, slot] of Object.entries(slots))
           merged[key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = slot
         return widget.render(element, merged as P, state, redraw) as VNodeChild
